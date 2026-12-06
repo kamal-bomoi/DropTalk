@@ -55,7 +55,7 @@ export const RoomLogin = ({ room, onok }: Props) => {
               >
                 <IconLock size={28} />
               </ThemeIcon>
-              <Title order={3} fw={700} c="white" mt="md">
+              <Title order={3} fw={700} mt="md">
                 This room is protected
               </Title>
               <Text size="sm" c="dimmed" mt="xs">

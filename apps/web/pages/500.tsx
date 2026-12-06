@@ -22,7 +22,7 @@ const ServerError = () => {
           >
             500
           </Text>
-          <Title order={2} fw={600} c="white" mt="lg" size="h3">
+          <Title order={2} fw={600} mt="lg" size="h3">
             Something went wrong
           </Title>
           <Text c="dimmed" size="sm" mt="xs" mb="xl">

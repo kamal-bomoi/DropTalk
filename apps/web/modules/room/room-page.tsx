@@ -167,7 +167,6 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
                     backgroundColor: "var(--color-surface)",
                     borderBottom: "1px solid var(--color-shade)"
                   },
-                  close: { color: "white" },
                   body: { height: "90%" }
                 }}
               >

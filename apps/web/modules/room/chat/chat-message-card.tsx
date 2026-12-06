@@ -1,4 +1,4 @@
-import { Box, Group, Text } from "@mantine/core";
+import { Box, Group, Text, useComputedColorScheme } from "@mantine/core";
 import { format } from "date-fns";
 import type { ChatMessage } from "types";
 import { TextHyperlink } from "../../../components/text-hyperlink";
@@ -10,6 +10,7 @@ interface Props {
 
 export const ChatMessageCard = ({ message }: Props) => {
   const timestamp = useSettingsStore((state) => state.message_timestamp);
+  const colorScheme = useComputedColorScheme("light");
 
   return (
     <Group align="center" justify="center" px="md">
@@ -22,20 +23,20 @@ export const ChatMessageCard = ({ message }: Props) => {
         }}
       >
         {timestamp && (
-          <span style={{ color: "white" }}>
+          <span style={{ color: "inherit" }}>
             {format(message.created_at, "HH:mm")}{" "}
           </span>
         )}
         <Text
-          c={chatcolor(message.creator._id)}
+          c={chatcolor(message.creator._id, colorScheme)}
           style={{
             display: "inline"
           }}
         >
           {message.creator.display_name}
         </Text>
-        <span style={{ color: "white" }}>: </span>
-        <TextHyperlink c="white" style={{ display: "inline" }}>
+        <span style={{ color: "inherit" }}>: </span>
+        <TextHyperlink style={{ display: "inline" }}>
           {message.content}
         </TextHyperlink>
       </Box>
@@ -75,15 +76,16 @@ export const ChatMessageCard = ({ message }: Props) => {
   // );
 };
 
-function chatcolor(str: string): string {
+function chatcolor(str: string, colorScheme: "light" | "dark"): string {
   let sum = 0;
 
   for (let x = 0; x < str.length; x++) sum += x * str.charCodeAt(x);
 
-  return colors[sum % colors.length]!;
+  const palette = colorScheme === "light" ? lightColors : darkColors;
+  return palette[sum % palette.length]!;
 }
 
-const colors = [
+const darkColors = [
   "#FF4500",
   "#1E90FF",
   "#FFD700",
@@ -109,4 +111,32 @@ const colors = [
   "#00FA9A",
   "#800080",
   "#FF6347"
+];
+
+const lightColors = [
+  "#C2410C",
+  "#1D4ED8",
+  "#B45309",
+  "#15803D",
+  "#BE185D",
+  "#6D28D9",
+  "#047857",
+  "#B91C1C",
+  "#0369A1",
+  "#4D7C0F",
+  "#C2410C",
+  "#0F766E",
+  "#B45309",
+  "#7E22CE",
+  "#0F766E",
+  "#BE123C",
+  "#0E7490",
+  "#78350F",
+  "#475569",
+  "#166534",
+  "#A16207",
+  "#1D4ED8",
+  "#047857",
+  "#6B21A8",
+  "#C2410C"
 ];

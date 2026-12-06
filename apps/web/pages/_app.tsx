@@ -1,7 +1,11 @@
 import "nprogress/nprogress.css";
 import "@mantine/core/styles.css";
 import "../styles/globals.css";
-import { MantineProvider, v8CssVariablesResolver } from "@mantine/core";
+import {
+  MantineProvider,
+  useComputedColorScheme,
+  v8CssVariablesResolver
+} from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/next";
@@ -62,6 +66,7 @@ const App = ({ Component: C, pageProps }: AppProps) => {
 
       <MantineProvider
         theme={theme}
+        defaultColorScheme="auto"
         cssVariablesResolver={v8CssVariablesResolver}
       >
         {isFirefox ? (
@@ -92,21 +97,32 @@ const App = ({ Component: C, pageProps }: AppProps) => {
               </SocketProvider>
             )}
             {process.env.NODE_ENV === "production" && <Analytics />}
-            <ToastContainer
-              position="top-right"
-              autoClose={3000}
-              newestOnTop={true}
-              closeOnClick
-              pauseOnHover={true}
-              pauseOnFocusLoss={false}
-              transition={Slide}
-              limit={5}
-            />
+            <ThemedToastContainer />
           </>
         )}
       </MantineProvider>
       {/* <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" /> */}
     </QueryClientProvider>
+  );
+};
+
+const ThemedToastContainer = () => {
+  const colorScheme = useComputedColorScheme("light", {
+    getInitialValueInEffect: true
+  });
+
+  return (
+    <ToastContainer
+      position="top-right"
+      autoClose={3000}
+      newestOnTop={true}
+      closeOnClick
+      pauseOnHover={true}
+      pauseOnFocusLoss={false}
+      transition={Slide}
+      limit={5}
+      theme={colorScheme}
+    />
   );
 };
 

@@ -25,12 +25,7 @@ export const RoomsPage: PageComponent = () => {
           gap="md"
         >
           <Box>
-            <Title
-              order={1}
-              fw={700}
-              c="white"
-              style={{ letterSpacing: "-0.02em" }}
-            >
+            <Title order={1} fw={700} style={{ letterSpacing: "-0.02em" }}>
               Rooms
             </Title>
             <Text c="dimmed" mt={4}>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useRoomStore } from "../store/room";
 import { useUserStore } from "../store/user";
+import { ThemeToggle } from "./theme-toggle";
 
 const navitems = [
   { href: "/app/rooms", label: "Rooms", icon: IconUsers },
@@ -37,25 +38,28 @@ export function AppSidebar() {
       }}
     >
       <Box p="md" style={{ borderBottom: "1px solid var(--color-shade)" }}>
-        <Link
-          href="/app/rooms"
-          style={{
-            textDecoration: "none",
-            color: "inherit",
-            pointerEvents: inroom ? "none" : undefined
-          }}
-          aria-disabled={inroom}
-          tabIndex={inroom ? -1 : 0}
-        >
-          <Group gap="xs">
-            <ThemeIcon variant="transparent">
-              <IconMicrophone />
-            </ThemeIcon>
-            <Text size="xl" fw={700}>
-              DropTalk
-            </Text>
-          </Group>
-        </Link>
+        <Group justify="space-between" wrap="nowrap" gap="xs">
+          <Link
+            href="/app/rooms"
+            style={{
+              textDecoration: "none",
+              color: "inherit",
+              pointerEvents: inroom ? "none" : undefined
+            }}
+            aria-disabled={inroom}
+            tabIndex={inroom ? -1 : 0}
+          >
+            <Group gap="xs">
+              <ThemeIcon variant="transparent">
+                <IconMicrophone />
+              </ThemeIcon>
+              <Text size="xl" fw={700}>
+                DropTalk
+              </Text>
+            </Group>
+          </Link>
+          <ThemeToggle />
+        </Group>
       </Box>
 
       <Stack gap={4} p="sm" style={{ flex: 1 }}>
@@ -100,7 +104,7 @@ export function AppSidebar() {
                 <Text
                   size="sm"
                   fw={active ? 600 : 500}
-                  c={active ? "white" : "dimmed"}
+                  c={active ? undefined : "dimmed"}
                 >
                   {label}
                 </Text>
@@ -137,7 +141,7 @@ export function AppSidebar() {
                 <Text size="xs" c="dimmed" truncate>
                   Signed in as
                 </Text>
-                <Text size="sm" fw={500} c="white" truncate>
+                <Text size="sm" fw={500} truncate>
                   {user.display_name}
                 </Text>
               </Box>

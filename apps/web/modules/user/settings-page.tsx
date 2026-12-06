@@ -61,13 +61,7 @@ export const SettingsPage: PageComponent = () => {
   return (
     <Layout title="Settings | DropTalk">
       <PageContainer>
-        <Title
-          order={1}
-          fw={700}
-          c="white"
-          mb="xl"
-          style={{ letterSpacing: "-0.02em" }}
-        >
+        <Title order={1} fw={700} mb="xl" style={{ letterSpacing: "-0.02em" }}>
           Settings
         </Title>
 

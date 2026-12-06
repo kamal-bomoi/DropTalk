@@ -21,7 +21,7 @@ export const CallToAction = () => {
             textAlign: "center"
           }}
         >
-          <Title order={3} fw={700} c="white">
+          <Title order={3} fw={700}>
             Ready to start?
           </Title>
           <Text c="dimmed" size="sm" mt="sm" mb="lg">

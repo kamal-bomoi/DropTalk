@@ -1,6 +1,9 @@
 @import "https://fonts.googleapis.com/css2?family=Finlandica:wght@400;500;600;700&display=swap";
 
-:root {
+:root,
+:root[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+
   --color-background: #0c0d0e;
   --color-surface: #141518;
   --color-elevated: #1c1d21;
@@ -23,6 +26,22 @@
   --toastify-color-light: #fff !important;
   --toastify-text-color-light: #25262b !important;
   --toastify-toast-min-height: 24px !important;
+}
+
+:root[data-mantine-color-scheme="light"] {
+  color-scheme: light;
+
+  --color-background: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-elevated: #ffffff;
+  --color-primary: #4f46e5;
+  --color-primary-muted: rgba(79, 70, 229, 0.1);
+  --color-secondary: #b4bb1f;
+  --color-danger: #dc2626;
+  --color-success: #047857;
+  --color-warning: #b45309;
+  --color-shade: #e4e7ec;
+  --shadow-card: 0 4px 24px rgba(15, 23, 42, 0.08);
 }
 
 * {
@@ -75,7 +94,7 @@ span.indigo {
 }
 
 .Toastify__close-button {
-  color: #101113 !important;
+  color: var(--mantine-color-text) !important;
 }
 
 ::-webkit-scrollbar {
@@ -121,7 +140,7 @@ span.indigo {
 }
 
 .mantine-Drawer-close {
-  color: white !important;
+  color: var(--mantine-color-text) !important;
 }
 
 .mantine-Drawer-close svg {

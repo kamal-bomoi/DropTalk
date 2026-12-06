@@ -74,12 +74,7 @@ export const Layout = ({ children, title }: PropsWithChildren<Props>) => {
               }}
             >
               <Group>
-                <Burger
-                  opened={opened}
-                  onClick={toggle}
-                  size="sm"
-                  color="white"
-                />
+                <Burger opened={opened} onClick={toggle} size="sm" />
                 <Link
                   href="/app/rooms"
                   style={{

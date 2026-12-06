@@ -77,7 +77,6 @@ export const PeerBadge = ({
         <Text
           size="sm"
           fw={500}
-          c="white"
           truncate
           style={{ width: "100%", textAlign: "center" }}
         >
@@ -102,7 +101,7 @@ export const PeerBadge = ({
         opened={opened}
         onClose={close}
         title={
-          <Text fw={600} size="lg" c="white">
+          <Text fw={600} size="lg">
             {peer.display_name} — Volume
           </Text>
         }

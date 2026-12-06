@@ -92,12 +92,7 @@ export const RoomPanel = ({ room, actions }: Props) => {
             gap="md"
           >
             <Box style={{ minWidth: 0 }}>
-              <Text
-                fw={700}
-                size="lg"
-                c="white"
-                style={{ letterSpacing: "-0.01em" }}
-              >
+              <Text fw={700} size="lg" style={{ letterSpacing: "-0.01em" }}>
                 {room.name}
               </Text>
               {room.description ? (
@@ -200,7 +195,7 @@ export const RoomPanel = ({ room, actions }: Props) => {
         opened={opened}
         onClose={close}
         title={
-          <Text fw={600} size="lg" c="white">
+          <Text fw={600} size="lg">
             Keyboard shortcuts
           </Text>
         }

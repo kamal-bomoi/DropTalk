@@ -45,7 +45,7 @@ export const Chat: React.FC<Props> = ({ drawer }) => {
           borderBottom: "1px solid var(--color-shade)"
         }}
       >
-        <Text fw={600} size="md" c="white">
+        <Text fw={600} size="md">
           Chat
         </Text>
       </Box>

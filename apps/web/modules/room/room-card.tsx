@@ -37,7 +37,7 @@ export const RoomCard = ({ room }: Props) => {
         </ThemeIcon>
         <Box style={{ minWidth: 0, flex: 1 }}>
           <Group gap="xs" align="center">
-            <Text fw={600} size="md" c="white" lineClamp={1}>
+            <Text fw={600} size="md" lineClamp={1}>
               {room.name}
             </Text>
             {room.status === "protected" && (

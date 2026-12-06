@@ -1,7 +1,6 @@
 import {
   type MantineThemeComponents,
   PasswordInput,
-  Text,
   TextInput,
   Title
 } from "@mantine/core";
@@ -37,13 +36,7 @@ export const styles: MantineThemeComponents = {
   }),
   Title: Title.extend({
     defaultProps: {
-      order: 2,
-      c: "white"
-    }
-  }),
-  Text: Text.extend({
-    defaultProps: {
-      c: "white"
+      order: 2
     }
   })
 };

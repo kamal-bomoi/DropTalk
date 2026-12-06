@@ -1,6 +1,7 @@
 import { Box, Button, Container, Group, Text, ThemeIcon } from "@mantine/core";
 import { IconMicrophone } from "@tabler/icons-react";
 import Link from "next/link";
+import { ThemeToggle } from "./theme-toggle";
 
 export const Header = () => {
   return (
@@ -27,16 +28,19 @@ export const Header = () => {
               </Text>
             </Group>
           </Link>
-          <Button
-            component={Link}
-            href="/app"
-            variant="filled"
-            color="indigo"
-            size="sm"
-            radius="md"
-          >
-            Open app
-          </Button>
+          <Group gap="xs">
+            <ThemeToggle />
+            <Button
+              component={Link}
+              href="/app"
+              variant="filled"
+              color="indigo"
+              size="sm"
+              radius="md"
+            >
+              Open app
+            </Button>
+          </Group>
         </Group>
       </Container>
     </Box>

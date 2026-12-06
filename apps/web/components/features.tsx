@@ -30,7 +30,7 @@ export const Features = () => {
             <ThemeIcon size={40} radius="md" color="indigo" variant="light">
               <IconMicrophone size={22} />
             </ThemeIcon>
-            <Text fw={600} size="lg" mt="md" c="white">
+            <Text fw={600} size="lg" mt="md">
               Real-time voice
             </Text>
             <Text size="sm" c="dimmed" mt="xs" style={{ lineHeight: 1.55 }}>
@@ -50,7 +50,7 @@ export const Features = () => {
             <ThemeIcon size={40} radius="md" color="indigo" variant="light">
               <IconUsers size={22} />
             </ThemeIcon>
-            <Text fw={600} size="lg" mt="md" c="white">
+            <Text fw={600} size="lg" mt="md">
               Instant rooms
             </Text>
             <Text size="sm" c="dimmed" mt="xs" style={{ lineHeight: 1.55 }}>
@@ -70,7 +70,7 @@ export const Features = () => {
             <ThemeIcon size={40} radius="md" color="indigo" variant="light">
               <IconLock size={22} />
             </ThemeIcon>
-            <Text fw={600} size="lg" mt="md" c="white">
+            <Text fw={600} size="lg" mt="md">
               No account needed
             </Text>
             <Text size="sm" c="dimmed" mt="xs" style={{ lineHeight: 1.55 }}>
@@ -90,7 +90,7 @@ export const Features = () => {
             <ThemeIcon size={40} radius="md" color="indigo" variant="light">
               <IconMessageCircle size={22} />
             </ThemeIcon>
-            <Text fw={600} size="lg" mt="md" c="white">
+            <Text fw={600} size="lg" mt="md">
               In-room chat
             </Text>
             <Text size="sm" c="dimmed" mt="xs" style={{ lineHeight: 1.55 }}>

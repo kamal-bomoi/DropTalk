@@ -20,7 +20,7 @@ export const HowItWorks = () => {
       }}
     >
       <Container size="md">
-        <Title order={2} ta="center" fw={700} mb="xl" c="white">
+        <Title order={2} ta="center" fw={700} mb="xl">
           How it works
         </Title>
         <Stack gap="xl">
@@ -29,9 +29,7 @@ export const HowItWorks = () => {
               1
             </ThemeIcon>
             <Box>
-              <Text fw={600} c="white">
-                Open the app and enter a display name
-              </Text>
+              <Text fw={600}>Open the app and enter a display name</Text>
               <Text size="sm" c="dimmed" mt={4} style={{ lineHeight: 1.55 }}>
                 No sign-up. Just pick a name (and optionally “remember me” for
                 next time).
@@ -43,9 +41,7 @@ export const HowItWorks = () => {
               2
             </ThemeIcon>
             <Box>
-              <Text fw={600} c="white">
-                Create a room or join an existing one
-              </Text>
+              <Text fw={600}>Create a room or join an existing one</Text>
               <Text size="sm" c="dimmed" mt={4} style={{ lineHeight: 1.55 }}>
                 Create a room with a name and description, or browse the list
                 and join any public room. Protected rooms need a password.
@@ -57,9 +53,7 @@ export const HowItWorks = () => {
               3
             </ThemeIcon>
             <Box>
-              <Text fw={600} c="white">
-                Share the link and talk
-              </Text>
+              <Text fw={600}>Share the link and talk</Text>
               <Text size="sm" c="dimmed" mt={4} style={{ lineHeight: 1.55 }}>
                 Share the room URL with others. Once they’re in, you can talk in
                 real time and use chat if you need it.

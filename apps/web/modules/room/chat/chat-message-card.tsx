@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import type { ChatMessage } from "types";
 import { TextHyperlink } from "../../../components/text-hyperlink";
 import { useSettingsStore } from "../../../store/settings";
+import { useUserStore } from "../../../store/user";
 
 interface Props {
   message: ChatMessage;
@@ -10,16 +11,29 @@ interface Props {
 
 export const ChatMessageCard = ({ message }: Props) => {
   const timestamp = useSettingsStore((state) => state.message_timestamp);
+  const user = useUserStore((state) => state.user);
   const colorScheme = useComputedColorScheme("light");
+  const mentions = message.mentions ?? [];
+  const mentioned = Boolean(
+    user && mentions.some((mention) => mention._id === user._id)
+  );
 
   return (
-    <Group align="center" justify="center" px="md">
+    <Group align="center" justify="center" px="md" py={4}>
       <Box
         style={{
           wordBreak: "break-all",
           display: "block",
           overflow: "hidden",
-          width: "100%"
+          width: "100%",
+          padding: "6px 8px",
+          borderRadius: "var(--radius-app)",
+          backgroundColor: mentioned
+            ? "var(--color-primary-muted)"
+            : "transparent",
+          borderLeft: `3px solid ${
+            mentioned ? "var(--color-primary)" : "transparent"
+          }`
         }}
       >
         {timestamp && (
@@ -36,44 +50,16 @@ export const ChatMessageCard = ({ message }: Props) => {
           {message.creator.display_name}
         </Text>
         <span style={{ color: "inherit" }}>: </span>
-        <TextHyperlink style={{ display: "inline" }}>
+        <TextHyperlink
+          mentions={mentions}
+          me_id={user?._id}
+          style={{ display: "inline" }}
+        >
           {message.content}
         </TextHyperlink>
       </Box>
     </Group>
   );
-
-  // return (
-  //   <Box
-  //     px="md"
-  //     py="xs"
-  //     style={{
-  //       borderBottom: "1px solid var(--color-shade)"
-  //     }}
-  //   >
-  //     <Box style={{ wordBreak: "break-word" }}>
-  //       {timestamp && (
-  //         <Text component="span" size="xs" c="dimmed" mr="xs">
-  //           {format(message.created_at, "HH:mm")}
-  //         </Text>
-  //       )}
-  //       <Text
-  //         component="span"
-  //         size="sm"
-  //         fw={600}
-  //         style={{ color: chatcolor(message.creator._id) }}
-  //       >
-  //         {message.creator.display_name}
-  //       </Text>
-  //       <Text component="span" size="sm" c="dimmed">
-  //         {" "}
-  //       </Text>
-  //       <TextHyperlink size="sm" c="white">
-  //         {message.content}
-  //       </TextHyperlink>
-  //     </Box>
-  //   </Box>
-  // );
 };
 
 function chatcolor(str: string, colorScheme: "light" | "dark"): string {
@@ -81,11 +67,11 @@ function chatcolor(str: string, colorScheme: "light" | "dark"): string {
 
   for (let x = 0; x < str.length; x++) sum += x * str.charCodeAt(x);
 
-  const palette = colorScheme === "light" ? lightColors : darkColors;
+  const palette = colorScheme === "light" ? light_colors : dark_colors;
   return palette[sum % palette.length]!;
 }
 
-const darkColors = [
+const dark_colors = [
   "#FF4500",
   "#1E90FF",
   "#FFD700",
@@ -113,7 +99,7 @@ const darkColors = [
   "#FF6347"
 ];
 
-const lightColors = [
+const light_colors = [
   "#C2410C",
   "#1D4ED8",
   "#B45309",

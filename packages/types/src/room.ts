@@ -17,6 +17,7 @@ export interface ChatMessage {
   content: string;
   creator: User;
   created_at: string;
+  mentions: User[];
 }
 
 export type RoomVisibility = "private" | "public";

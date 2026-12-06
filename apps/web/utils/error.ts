@@ -1,4 +1,4 @@
-import { AxiosError } from "axios";
+import type { AxiosError } from "axios";
 import type { ApiError, ErrorStatus } from "types";
 
 export const parseapierror = (

@@ -1,10 +1,10 @@
-import { workers } from "./workers.js";
 import { NotFoundError } from "@kamalyb/errors";
+import type { Consumer, Producer, Router } from "mediasoup/types";
 import { logger } from "../../lib/logger.js";
 import { Room } from "../room/room.model.js";
-import type { Peer } from "./peer.js";
-import type { Router, Producer, Consumer } from "mediasoup/types";
 import type { TypedIO } from "../socket/types.js";
+import type { Peer } from "./peer.js";
+import { workers } from "./workers.js";
 
 export class MediasoupRoom {
   public static rooms: Map<string, MediasoupRoom> = new Map();
@@ -14,8 +14,8 @@ export class MediasoupRoom {
   public router: Router;
   public in_session_at?: Date | null;
 
-  private io: TypedIO;
-  private doc: Room;
+  private readonly io: TypedIO;
+  private readonly doc: Room;
 
   private constructor({
     router,
@@ -44,7 +44,7 @@ export class MediasoupRoom {
         {
           kind: "audio",
           mimeType: "audio/opus",
-          clockRate: 48000,
+          clockRate: 48_000,
           channels: 2
         }
       ]

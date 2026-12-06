@@ -65,7 +65,7 @@ body,
   border-left-color: var(--color-primary) !important;
 }
 
-.span.indigo {
+span.indigo {
   color: var(--color-primary);
 }
 
@@ -83,13 +83,7 @@ body,
 }
 
 ::-webkit-scrollbar-track:hover {
-  background: #f9fafb;
-}
-
-::-webkit-scrollbar-track:hover {
-  ::-webkit-scrollbar-thumb {
-    background: #555;
-  }
+  background: var(--color-shade);
 }
 
 ::-webkit-scrollbar-thumb {

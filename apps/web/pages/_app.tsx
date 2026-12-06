@@ -2,22 +2,22 @@ import "nprogress/nprogress.css";
 import "@mantine/core/styles.css";
 import "../styles/globals.css";
 import { MantineProvider, v8CssVariablesResolver } from "@mantine/core";
+import { useMounted } from "@mantine/hooks";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Analytics } from "@vercel/analytics/next";
+import type { AppProps } from "next/app";
 import Head from "next/head";
 import Router, { useRouter } from "next/router";
 import NProgress from "nprogress";
-import { Slide, ToastContainer } from "react-toastify";
-import { theme } from "../mantine/theme";
-import { SocketProvider } from "../modules/socket/socket-provider";
 import { useState } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { isFirefox } from "react-device-detect";
+import { Slide, ToastContainer } from "react-toastify";
+import { Alert } from "../components/alert";
+import { theme } from "../mantine/theme";
 // import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Authenticated, Unauthenticated } from "../modules/auth/authenticate";
 import { SocketHandler } from "../modules/socket/socket-handler";
-import { isFirefox } from "react-device-detect";
-import { Alert } from "../components/alert";
-import { useMounted } from "@mantine/hooks";
-import { Analytics } from "@vercel/analytics/next";
-import type { AppProps } from "next/app";
+import { SocketProvider } from "../modules/socket/socket-provider";
 import type { PageComponent } from "../types";
 
 Router.events.on("routeChangeStart", NProgress.start);
@@ -60,7 +60,10 @@ const App = ({ Component: C, pageProps }: AppProps) => {
         />
       </Head>
 
-      <MantineProvider theme={theme} cssVariablesResolver={v8CssVariablesResolver}>
+      <MantineProvider
+        theme={theme}
+        cssVariablesResolver={v8CssVariablesResolver}
+      >
         {isFirefox ? (
           <Alert
             type="warning"

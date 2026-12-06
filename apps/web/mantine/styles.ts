@@ -1,9 +1,9 @@
 import {
   type MantineThemeComponents,
   PasswordInput,
+  Text,
   TextInput,
-  Title,
-  Text
+  Title
 } from "@mantine/core";
 
 export const styles: MantineThemeComponents = {

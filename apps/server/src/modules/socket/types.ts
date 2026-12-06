@@ -1,21 +1,22 @@
+import type { SchemaMap } from "joi";
 import type {
+  ConsumerType,
   DtlsParameters,
   MediaKind,
   RtpCapabilities,
   RtpParameters,
-  WebRtcTransport,
-  ConsumerType
+  WebRtcTransport
 } from "mediasoup/types";
-import type {
-  ServerToClientEvents as TServerToClientEvents,
-  ClientToServerEvents as TClientToServerEvents,
-  InterServerEvents,
-  SocketData
-} from "types";
 import type { Socket, Server as SocketServer } from "socket.io";
-import type { Peer } from "../mediasoup/peer.js";
-import type { SchemaMap } from "joi";
+import type {
+  Fn,
+  InterServerEvents,
+  SocketData,
+  ClientToServerEvents as TClientToServerEvents,
+  ServerToClientEvents as TServerToClientEvents
+} from "types";
 import type { S } from "../../utils/schema.js";
+import type { Peer } from "../mediasoup/peer.js";
 
 interface OutgoingTransportOptions {
   id: WebRtcTransport["id"];
@@ -60,15 +61,15 @@ export type TypedSocket = Socket<
 
 export type EventPayload<T extends ServerEvent> = Parameters<
   ClientToServerEvents[T]
->[0] extends Function
+>[0] extends Fn
   ? never
   : Parameters<ClientToServerEvents[T]>[0];
 
 export type EventCb<T extends ServerEvent> = Parameters<
   ClientToServerEvents[T]
->[0] extends Function
+>[0] extends Fn
   ? Parameters<ClientToServerEvents[T]>[0]
-  : Parameters<ClientToServerEvents[T]>[1] extends Function
+  : Parameters<ClientToServerEvents[T]>[1] extends Fn
     ? Parameters<ClientToServerEvents[T]>[1]
     : undefined;
 
@@ -80,9 +81,8 @@ export interface BaseParams<T extends ServerEvent> {
   payload: EventPayload<T>;
 }
 
-export interface CallbackEventParams<
-  T extends ServerEvent
-> extends BaseParams<T> {
+export interface CallbackEventParams<T extends ServerEvent>
+  extends BaseParams<T> {
   cb: EventCb<T>;
 }
 
@@ -104,10 +104,8 @@ interface BaseEvent<T extends ServerEvent> {
 
 export interface Event<T extends ServerEvent> extends BaseEvent<T> {}
 
-export interface CallbackEvent<T extends ServerEvent> extends Omit<
-  BaseEvent<T>,
-  "invoke"
-> {
+export interface CallbackEvent<T extends ServerEvent>
+  extends Omit<BaseEvent<T>, "invoke"> {
   invoke: (t: CallbackEventParams<T>) => void | Promise<void>;
 }
 

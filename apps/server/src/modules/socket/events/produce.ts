@@ -1,5 +1,5 @@
 import { MediasoupRoom } from "../../mediasoup/room.js";
-import { NotInRoomError, NoTransportFoundError } from "../errors.js";
+import { NoTransportFoundError, NotInRoomError } from "../errors.js";
 import type { CallbackEvent } from "../types.js";
 
 export const handler: CallbackEvent<"produce"> = {
@@ -37,7 +37,7 @@ export const handler: CallbackEvent<"produce"> = {
       await room.createconsumer({
         consumer_peer: otherpeer,
         producer_peer: peer,
-        producer: producer
+        producer
       });
 
     cb({ id: producer.id });

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": "//",
+  "linter": {
+    "domains": {
+      "next": "recommended",
+      "react": "recommended"
+    },
+    "rules": {
+      "style": { "noDefaultExport": "error" },
+      "suspicious": { "noConsole": "off" },
+      "a11y": { "useMediaCaption": "off", "noSvgWithoutTitle": "off" }
+    }
+  },
+  "html": {
+    "formatter": {
+      "indentScriptAndStyle": false,
+      "selfCloseVoidElements": "always"
+    }
+  },
+  "css": {
+    "formatter": {
+      "enabled": true
+    },
+    "parser": { "cssModules": true }
+  },
+  "overrides": [
+    {
+      "includes": ["pages/**", "next.config.ts"],
+      "linter": {
+        "rules": {
+          "style": { "noDefaultExport": "off" },
+          "performance": { "noBarrelFile": "off" }
+        }
+      }
+    }
+  ]
+}

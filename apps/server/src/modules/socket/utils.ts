@@ -1,14 +1,15 @@
-import joi from "joi";
-import { logger } from "./../../lib/logger.js";
-import { SocketEventError } from "./socket-event-error.js";
 import {
   CustomError,
   NotAuthorizedError,
   ValidationError
 } from "@kamalyb/errors";
+import joi from "joi";
+import type { AnyObject, Anything, Fn, User } from "types";
+import { logger } from "./../../lib/logger.js";
+import { JoiValidationError } from "../../utils/error.js";
 import { s } from "../../utils/schema.js";
 import type { Peer } from "../mediasoup/peer.js";
-import type { User, Anything, AnyObject, Fn } from "types";
+import { SocketEventError } from "./socket-event-error.js";
 import type {
   E,
   EventPayload,
@@ -16,7 +17,6 @@ import type {
   TypedIO,
   TypedSocket
 } from "./types.js";
-import { JoiValidationError } from "../../utils/error.js";
 
 const overload = `
   (data: object, cb: Function); 
@@ -57,7 +57,7 @@ export const validateargs = (
     if (typeof p.__request__ === "undefined")
       return p as EventPayload<ServerEvent>;
 
-    if (!Object.prototype.hasOwnProperty.call(p, "payload"))
+    if (!Object.hasOwn(p, "payload"))
       throw new ValidationError(
         `Expected payload to be contained in 'payload' property if __request__ (i.e, The request is coming from 'request' function) is present [and must be true].`
       );
@@ -131,11 +131,13 @@ export const authenticate: Parameters<TypedIO["use"]>[0] = (socket, next) => {
 
   if (!raw || typeof raw !== "string") return next(new NotAuthorizedError());
 
-  let parsed;
+  let parsed: unknown;
 
   try {
     parsed = JSON.parse(raw);
-  } catch (e) {}
+  } catch (e) {
+    void e;
+  }
 
   if (!parsed) return next(new NotAuthorizedError());
 

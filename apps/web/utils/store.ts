@@ -1,10 +1,10 @@
+import type { StateCreator } from "zustand";
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
-import type { StateCreator } from "zustand";
 
 type Initializer<T> = StateCreator<T, [["zustand/devtools", never]]>;
 
-export type Set<T> = Parameters<Initializer<Omit<T, "set">>>[0];
+export type Setter<T> = Parameters<Initializer<Omit<T, "set">>>[0];
 
 export const createstore = <T extends object>(
   name: string,

@@ -1,10 +1,10 @@
-import { TextInput, ActionIcon } from "@mantine/core";
+import { ActionIcon, TextInput } from "@mantine/core";
+import { useHotkeys } from "@mantine/hooks";
 import { IconSend } from "@tabler/icons-react";
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
+import { toast } from "react-toastify";
 import { CHAT_TEXT_LIMIT } from "../../../utils/constants";
 import { useSocket } from "../../socket/socket-provider";
-import { toast } from "react-toastify";
-import { useHotkeys } from "@mantine/hooks";
 
 export const ChatMessageInput = () => {
   const [content, setcontent] = useState("");

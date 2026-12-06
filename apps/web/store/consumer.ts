@@ -1,6 +1,6 @@
-import { createstore } from "../utils/store";
 import { produce } from "immer";
 import type { Consumer } from "mediasoup-client/types";
+import { createstore } from "../utils/store";
 
 interface ConsumerStore {
   consumers: Record<

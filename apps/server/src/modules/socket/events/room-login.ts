@@ -1,5 +1,5 @@
-import { Room } from "../../room/room.model.js";
 import { BadRequestError } from "@kamalyb/errors";
+import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
 export const handler: CallbackEvent<"room login"> = {

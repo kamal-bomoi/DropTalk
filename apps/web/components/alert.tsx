@@ -1,23 +1,23 @@
 import {
   Center,
+  Container,
   Group,
   Paper,
   Stack,
   Text,
-  Container,
   useMantineTheme
 } from "@mantine/core";
-import { Layout } from "./layout";
 import {
-  IconAlertTriangle,
   IconAlertCircle,
+  IconAlertTriangle,
   IconCircleCheck,
   IconInfoCircle
 } from "@tabler/icons-react";
-import { parseapierror } from "../utils/error";
-import { AxiosError } from "axios";
-import type { ApiError, EventError } from "types";
+import type { AxiosError } from "axios";
 import type { CSSProperties } from "react";
+import type { ApiError, EventError } from "types";
+import { parseapierror } from "../utils/error";
+import { Layout } from "./layout";
 
 interface AlertProps {
   type: "success" | "error" | "warning" | "info";

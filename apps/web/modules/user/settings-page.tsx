@@ -1,25 +1,25 @@
 import {
-  Paper,
-  TextInput,
-  Checkbox,
   Button,
+  Checkbox,
+  Paper,
   Stack,
   Switch,
-  Title,
-  Text
+  Text,
+  TextInput,
+  Title
 } from "@mantine/core";
+import { useState } from "react";
+import { toast } from "react-toastify";
 import { Layout } from "../../components/layout";
 import { PageContainer } from "../../components/page-container";
-import { toast } from "react-toastify";
-import { useState } from "react";
-import { REMEMBER_ME_KEY, useUserStore } from "../../store/user";
-import { useSocket } from "../socket/socket-provider";
-import { DefaultMicSelector } from "../audio/default-mic-selector";
-import { useSettingsStore } from "../../store/settings";
-import { request } from "../../utils/request";
 import { useShallow } from "../../hooks/use-shallow";
+import { useSettingsStore } from "../../store/settings";
+import { REMEMBER_ME_KEY, useUserStore } from "../../store/user";
 import type { PageComponent } from "../../types";
 import { validate_display_name } from "../../utils/display-name";
+import { request } from "../../utils/request";
+import { DefaultMicSelector } from "../audio/default-mic-selector";
+import { useSocket } from "../socket/socket-provider";
 
 export const SettingsPage: PageComponent = () => {
   const { update, user } = useUserStore(
@@ -59,7 +59,7 @@ export const SettingsPage: PageComponent = () => {
   };
 
   return (
-    <Layout title={"Settings | DropTalk"}>
+    <Layout title="Settings | DropTalk">
       <PageContainer>
         <Title
           order={1}

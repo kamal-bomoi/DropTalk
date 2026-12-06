@@ -1,26 +1,26 @@
 import {
-  Group,
-  Text,
-  Button,
-  ScrollArea,
-  Notification,
-  Stack,
   ActionIcon,
-  Modal,
   Box,
-  SimpleGrid
+  Button,
+  Group,
+  Modal,
+  Notification,
+  ScrollArea,
+  SimpleGrid,
+  Stack,
+  Text
 } from "@mantine/core";
-import { ToggleMuteButton } from "../audio/toggle-mute-button";
-import { PeerBadge } from "../user/peer-badge";
-import type { Room } from "types";
-import { usePeerStore } from "../../store/peer";
-import { useUserStore } from "../../store/user";
-import { useRoomStore } from "../../store/room";
 import { useClipboard, useDisclosure, useHotkeys } from "@mantine/hooks";
-import { IconShare, IconInfoCircle, IconLogout } from "@tabler/icons-react";
-import { useRoomTimeElapsed } from "./use-room-time-elapsed";
+import { IconInfoCircle, IconLogout, IconShare } from "@tabler/icons-react";
+import type { Room } from "types";
 import { KeyboardShortcut } from "../../components/keyboard-shortcut";
 import { useShallow } from "../../hooks/use-shallow";
+import { usePeerStore } from "../../store/peer";
+import { useRoomStore } from "../../store/room";
+import { useUserStore } from "../../store/user";
+import { ToggleMuteButton } from "../audio/toggle-mute-button";
+import { PeerBadge } from "../user/peer-badge";
+import { useRoomTimeElapsed } from "./use-room-time-elapsed";
 
 interface Props {
   room: Room;

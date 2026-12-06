@@ -1,5 +1,6 @@
-import { port, str, cleanEnv } from "envalid";
+import { cleanEnv, port, str } from "envalid";
 
+// biome-ignore lint/style/noProcessEnv: One-time envalid setup
 export const env = cleanEnv(process.env, {
   PORT: port({ default: 2300 }),
   WEB_URL: str({ default: "http://localhost:3000" }),

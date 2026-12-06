@@ -1,17 +1,17 @@
 import {
-  type SocketRequestResponse,
-  type SocketRequestParams,
-  request
-} from "../utils/request";
-import {
-  type UseQueryResult,
   type UseQueryOptions,
+  type UseQueryResult,
   useQuery
 } from "@tanstack/react-query";
-import { useSocket } from "../modules/socket/socket-provider";
-import type { ExtraQueryKeys } from "../types";
 import type { Fn, EventError as SocketEventError } from "types";
+import { useSocket } from "../modules/socket/socket-provider";
 import type { ServerEvent } from "../modules/socket/types";
+import type { ExtraQueryKeys } from "../types";
+import {
+  request,
+  type SocketRequestParams,
+  type SocketRequestResponse
+} from "../utils/request";
 
 type Params<T extends ServerEvent> = SocketRequestParams<T>[0] extends
   | undefined

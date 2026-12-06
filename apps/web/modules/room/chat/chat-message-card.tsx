@@ -1,8 +1,8 @@
 import { Box, Group, Text } from "@mantine/core";
 import { format } from "date-fns";
-import { useSettingsStore } from "../../../store/settings";
-import { TextHyperlink } from "../../../components/text-hyperlink";
 import type { ChatMessage } from "types";
+import { TextHyperlink } from "../../../components/text-hyperlink";
+import { useSettingsStore } from "../../../store/settings";
 
 interface Props {
   message: ChatMessage;

@@ -1,20 +1,20 @@
 import {
+  Box,
   Button,
   PasswordInput,
   Stack,
   Text,
-  Title,
   ThemeIcon,
-  Box
+  Title
 } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import { useState } from "react";
-import { Layout } from "../../components/layout";
-import { useSocket } from "../socket/socket-provider";
-import { request } from "../../utils/request";
 import { toast } from "react-toastify";
-import { micenabled } from "../../utils/mic";
 import type { Room } from "types";
+import { Layout } from "../../components/layout";
+import { micenabled } from "../../utils/mic";
+import { request } from "../../utils/request";
+import { useSocket } from "../socket/socket-provider";
 
 interface Props {
   room: Room;
@@ -77,6 +77,7 @@ export const RoomLogin = ({ room, onok }: Props) => {
                   });
                   onok(ok);
                 } catch (e) {
+                  void e;
                 } finally {
                   setoking(false);
                 }

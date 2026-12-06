@@ -1,15 +1,15 @@
 import type {
-  Producer,
   Consumer,
-  Transport,
-  RtpCapabilities
+  Producer,
+  RtpCapabilities,
+  Transport
 } from "mediasoup/types";
 import type { User } from "types";
 import type { ServerToClientEvents, TypedSocket } from "../socket/types.js";
 import type { AppData } from "./types.js";
 
 export class Peer {
-  private static peers: Map<string, Peer> = new Map();
+  private static readonly peers: Map<string, Peer> = new Map();
 
   public user: User;
   public active_room_id?: string;

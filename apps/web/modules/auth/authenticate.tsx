@@ -1,6 +1,7 @@
-import { useUserStore } from "../../store/user";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
+import type { Anything } from "types";
+import { useUserStore } from "../../store/user";
 
 export const Authenticated = ({ children }: { children: React.ReactNode }) => {
   const user = useUserStore((state) => state.user);
@@ -26,7 +27,7 @@ export const Unauthenticated = ({
 
   useEffect(() => {
     if (user)
-      replace(new URLSearchParams(query as any).get("cb") ?? "/app/rooms");
+      replace(new URLSearchParams(query as Anything).get("cb") ?? "/app/rooms");
   }, [replace, user, query]);
 
   if (!user) return <>{children}</>;

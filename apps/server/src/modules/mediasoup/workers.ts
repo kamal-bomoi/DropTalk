@@ -1,7 +1,8 @@
-import * as mediasoup from "mediasoup";
 import os from "node:os";
-import { logger } from "../../lib/logger.js";
+// biome-ignore lint/performance/noNamespaceImport: mediasoup
+import * as mediasoup from "mediasoup";
 import type { Worker } from "mediasoup/types";
+import { logger } from "../../lib/logger.js";
 
 class MediasoupWorkers {
   private workers: Worker[];

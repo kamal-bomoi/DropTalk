@@ -1,6 +1,6 @@
+import type { ChatMessage } from "types";
 import { CHAT_MESSAGES_LIMIT } from "../utils/constants";
 import { createstore } from "../utils/store";
-import type { ChatMessage } from "types";
 
 interface ChatStore {
   messages: ChatMessage[];

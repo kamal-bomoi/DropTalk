@@ -1,11 +1,11 @@
-import Head from "next/head";
-import { Box, Group, Drawer, Burger, ThemeIcon, Text } from "@mantine/core";
+import { Box, Burger, Drawer, Group, Text, ThemeIcon } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
-import { AppSidebar } from "./app-sidebar";
-import type { PropsWithChildren } from "react";
-import Link from "next/link";
 import { IconMicrophone } from "@tabler/icons-react";
+import Head from "next/head";
+import Link from "next/link";
+import type { PropsWithChildren } from "react";
 import { useRoomStore } from "../store/room";
+import { AppSidebar } from "./app-sidebar";
 
 interface Props {
   title?: string;
@@ -28,9 +28,7 @@ export const Layout = ({ children, title }: PropsWithChildren<Props>) => {
       ) : null}
 
       <Group gap={0} style={{ height: "100vh", overflow: "hidden" }}>
-        {!isMobile ? (
-          <AppSidebar />
-        ) : (
+        {isMobile ? (
           <Drawer
             opened={opened}
             onClose={close}
@@ -53,6 +51,8 @@ export const Layout = ({ children, title }: PropsWithChildren<Props>) => {
           >
             <AppSidebar />
           </Drawer>
+        ) : (
+          <AppSidebar />
         )}
 
         <Box

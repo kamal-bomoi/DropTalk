@@ -1,5 +1,5 @@
 import type { Producer } from "mediasoup-client/types";
-import { createstore, type Set } from "../utils/store";
+import { createstore, type Setter } from "../utils/store";
 
 interface ProducerStore {
   producer: Producer | null;
@@ -8,7 +8,7 @@ interface ProducerStore {
   setpaused: (paused: boolean) => void;
   remove: () => void;
   reset: () => void;
-  set: Set<ProducerStore>;
+  set: Setter<ProducerStore>;
 }
 
 export const useProducerStore = createstore<ProducerStore>(

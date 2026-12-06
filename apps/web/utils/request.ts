@@ -1,9 +1,9 @@
 import { toast } from "react-toastify";
-import type { Fn, EmptyObject, EventError } from "types";
+import type { EmptyObject, EventError, Fn } from "types";
 import type {
+  ClientToServerEvents,
   ServerEvent,
-  TypedSocket,
-  ClientToServerEvents
+  TypedSocket
 } from "../modules/socket/types";
 
 export type SocketRequestParams<T extends ServerEvent> = Parameters<
@@ -55,13 +55,13 @@ export const request = <T extends ServerEvent>({
 
     timer = setTimeout(() => {
       settle(() => reject(new Error("Request timed out.")));
-    }, 15000);
+    }, 15_000);
 
     socket.on("request error", onerror);
 
     socket.emit(
       event,
-      // @ts-ignore
+      // @ts-expect-error
       { payload, __request__: true, request_id },
       (response: SocketRequestResponse<T>) => {
         settle(() => resolve(response));

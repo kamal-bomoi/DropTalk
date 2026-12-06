@@ -1,0 +1,154 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "ignoreUnknown": true, "includes": ["**"] },
+  "formatter": {
+    "enabled": true,
+    "formatWithErrors": false,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "auto",
+    "lineWidth": 80,
+    "attributePosition": "auto",
+    "bracketSameLine": false,
+    "bracketSpacing": true,
+    "expand": "auto",
+    "useEditorconfig": true
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "useImportType": "error",
+        "useComponentExportOnlyModules": "error",
+        "useReactFunctionComponents": "error",
+        "noCommonJs": "error",
+        "noDefaultExport": "error",
+        "noExportedImports": "error",
+        "noNamespace": "error",
+        "noNonNullAssertion": "off",
+        "noParameterAssign": "error",
+        "noNegationElse": "error",
+        "noInferrableTypes": "error",
+        "noUselessElse": "error",
+        "noYodaExpression": "error",
+        "useAsConstAssertion": "error",
+        "useCollapsedElseIf": "error",
+        "useCollapsedIf": "error",
+        "useConsistentBuiltinInstantiation": {
+          "level": "error",
+          "fix": "none"
+        },
+        "useConsistentCurlyBraces": {
+          "level": "error",
+          "fix": "none"
+        },
+        "useConsistentObjectDefinitions": "error",
+        "useDefaultParameterLast": {
+          "level": "error",
+          "fix": "none"
+        },
+        "useDefaultSwitchClause": "error",
+        "useEnumInitializers": "error",
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "strictCase": false,
+            "requireAscii": true,
+            "filenameCases": ["kebab-case"]
+          }
+        },
+        "useGroupedAccessorPairs": "error",
+        "useNumericSeparators": "error",
+        "useReadonlyClassProperties": "error",
+        "useSelfClosingElements": "error",
+        "useThrowOnlyError": "error",
+        "useUnifiedTypeSignatures": "error",
+        "noValueAtRule": "error"
+      },
+      "complexity": {
+        "noBannedTypes": "off",
+        "noImportantStyles": "off",
+        "noExcessiveLinesPerFunction": "off",
+        "noExcessiveNestedTestSuites": "error",
+        "noUselessStringConcat": "error",
+        "useWhile": "error",
+        "noThisInStatic": "off"
+      },
+      "correctness": {
+        "noNestedComponentDefinitions": "error",
+        "noReactPropAssignments": "error",
+        "noGlobalDirnameFilename": "error",
+        "noUndeclaredDependencies": "error",
+        "noUndeclaredVariables": "error",
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error"
+      },
+      "performance": {
+        "noAwaitInLoops": "off",
+        "noBarrelFile": "error",
+        "noDelete": {
+          "level": "error",
+          "fix": "none"
+        },
+        "noNamespaceImport": "error",
+        "noReExportAll": "error",
+        "useTopLevelRegex": "warn"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noApproximativeNumericConstant": {
+          "level": "error",
+          "fix": "none"
+        },
+        "noConfusingVoidType": "error",
+        "noConstantBinaryExpressions": "error",
+        "noDebugger": {
+          "level": "error",
+          "fix": "none"
+        },
+        "noDoubleEquals": {
+          "level": "error",
+          "fix": "none"
+        },
+        "noEmptyBlockStatements": "off",
+        "noEvolvingTypes": "error",
+        "noFocusedTests": {
+          "level": "error",
+          "fix": "none"
+        },
+        "noUnassignedVariables": "error",
+        "noUnsafeNegation": {
+          "level": "error",
+          "fix": "none"
+        },
+        "noVar": {
+          "level": "error",
+          "fix": "none"
+        },
+        "useErrorMessage": "error",
+        "useIsArray": "error",
+        "useStaticResponseMethods": "info"
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "jsxQuoteStyle": "double",
+      "quoteProperties": "asNeeded",
+      "trailingCommas": "none",
+      "semicolons": "always",
+      "arrowParentheses": "always",
+      "bracketSameLine": false,
+      "quoteStyle": "double",
+      "attributePosition": "auto",
+      "bracketSpacing": true
+    }
+  },
+  "markdown": { "parser": { "frontmatter": true } },
+  "assist": {
+    "enabled": true,
+    "actions": { "source": { "organizeImports": "on" } }
+  }
+}

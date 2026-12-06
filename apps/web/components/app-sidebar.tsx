@@ -1,10 +1,10 @@
+import { Box, Group, Stack, Text, ThemeIcon } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
+import { IconMicrophone, IconSettings, IconUsers } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Box, Stack, Text, Group, ThemeIcon } from "@mantine/core";
-import { IconMicrophone, IconSettings, IconUsers } from "@tabler/icons-react";
-import { useMediaQuery } from "@mantine/hooks";
-import { useUserStore } from "../store/user";
 import { useRoomStore } from "../store/room";
+import { useUserStore } from "../store/user";
 
 const navitems = [
   { href: "/app/rooms", label: "Rooms", icon: IconUsers },

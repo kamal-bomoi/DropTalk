@@ -1,17 +1,17 @@
-import { useRef, useCallback } from "react";
-import { toast } from "react-toastify";
+import { Device, detectDeviceAsync } from "mediasoup-client";
 import { useRouter } from "next/router";
-import { useRoomStore } from "../../store/room";
-import { useSocket } from "../socket/socket-provider";
-import { request } from "../../utils/request";
-import { detectDeviceAsync, Device } from "mediasoup-client";
-import { useTransportStore } from "../../store/transport";
+import { useCallback, useRef } from "react";
+import { toast } from "react-toastify";
+import type { EventError, Room } from "types";
+import { useShallow } from "../../hooks/use-shallow";
+import { useMicStore } from "../../store/mic";
 import { usePeerStore } from "../../store/peer";
 import { useProducerStore } from "../../store/producer";
-import { useMicStore } from "../../store/mic";
+import { useRoomStore } from "../../store/room";
+import { useTransportStore } from "../../store/transport";
+import { request } from "../../utils/request";
 import { reset } from "../../utils/reset";
-import { useShallow } from "../../hooks/use-shallow";
-import type { EventError, Room } from "types";
+import { useSocket } from "../socket/socket-provider";
 
 export const useRoom = (room: Room) => {
   const { socket } = useSocket();
@@ -26,6 +26,7 @@ export const useRoom = (room: Room) => {
     }))
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: setroomstore is stable
   const leave = useCallback(async () => {
     if (!socket) return;
 
@@ -40,6 +41,7 @@ export const useRoom = (room: Room) => {
     reset();
   }, [socket]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: peerstore is stable
   const join = useCallback(async () => {
     if (!socket) return;
 
@@ -100,7 +102,7 @@ export const useRoom = (room: Room) => {
 
         track.enabled = false;
 
-        setTimeout(() => track.stop(), 120000);
+        setTimeout(() => track.stop(), 120_000);
       }
 
       const { transport_options: sendtransportoptions } = await request({

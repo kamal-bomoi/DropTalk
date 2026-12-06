@@ -1,6 +1,5 @@
-import { useEffect, useRef } from "react";
 import type { Consumer } from "mediasoup-client/types";
-// import type { Consumer } from "mediasoup-client/lib/types";
+import { useEffect, useRef } from "react";
 
 interface Props {
   consumer: Consumer;
@@ -18,9 +17,5 @@ export const Audio = ({ consumer, volume }: Props) => {
     ref.current.play().catch(console.log);
   }, [consumer, volume]);
 
-  return (
-    <>
-      <audio ref={ref} autoPlay playsInline controls={false} />
-    </>
-  );
+  return <audio ref={ref} autoPlay playsInline controls={false} />;
 };

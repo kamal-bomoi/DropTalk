@@ -1,8 +1,8 @@
-import { Group, Text, Button, Box, ThemeIcon } from "@mantine/core";
+import { Box, Button, Group, Text, ThemeIcon } from "@mantine/core";
 import { IconLock, IconUsers } from "@tabler/icons-react";
 import { useRouter } from "next/router";
-import { micenabled } from "../../utils/mic";
 import type { Room } from "types";
+import { micenabled } from "../../utils/mic";
 
 interface Props {
   room: Room;

@@ -1,18 +1,18 @@
 import { useEffect } from "react";
-import { useSocket } from "./socket-provider";
-import { useTransportStore } from "../../store/transport";
+import { toast } from "react-toastify";
+import { useShallow } from "../../hooks/use-shallow";
+import { SMALL_LAYOUT } from "../../hooks/use-small-layout";
+import { useUpdateSocketQuery } from "../../hooks/use-update-socket-query";
 import { useConsumerStore } from "../../store/consumer";
 import { usePeerStore } from "../../store/peer";
-import { toast } from "react-toastify";
 import { useRoomStore } from "../../store/room";
 import { useRoomChatStore } from "../../store/room-chat";
-import { useUpdateSocketQuery } from "../../hooks/use-update-socket-query";
-import { useSettingsStore } from "../../store/settings";
-import { reset } from "../../utils/reset";
-import { useShallow } from "../../hooks/use-shallow";
 import { useRoomChatDrawer } from "../../store/room-chat-drawer";
+import { useSettingsStore } from "../../store/settings";
+import { useTransportStore } from "../../store/transport";
 import { useUserStore } from "../../store/user";
-import { SMALL_LAYOUT } from "../../hooks/use-small-layout";
+import { reset } from "../../utils/reset";
+import { useSocket } from "./socket-provider";
 import type { SocketEventHandler } from "./types";
 
 export const SocketHandler = () => {
@@ -40,11 +40,12 @@ export const SocketHandler = () => {
     }))
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: addchat and consumerstore.add are stable
   useEffect(() => {
     if (!socket) return;
 
     const on_error: SocketEventHandler<"error"> = (error) => {
-      error.errors.forEach((e) => toast.error(e.message));
+      error.errors.forEach((e) => void toast.error(e.message));
     };
 
     const on_new_consumer: SocketEventHandler<"new consumer"> = async ({

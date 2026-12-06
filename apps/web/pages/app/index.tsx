@@ -1,23 +1,23 @@
-import { useState } from "react";
 import {
-  Button,
-  TextInput,
   Box,
+  Button,
+  Checkbox,
   Stack,
   Text,
-  Title,
+  TextInput,
   ThemeIcon,
-  Checkbox
+  Title
 } from "@mantine/core";
 import { IconUserCircle } from "@tabler/icons-react";
 import { useRouter } from "next/router";
-import { useUserStore } from "../../store/user";
+import { useState } from "react";
 import { Layout } from "../../components/layout";
+import { useUserStore } from "../../store/user";
+import type { PageComponent } from "../../types";
 import {
   generate_display_name,
   validate_display_name
 } from "../../utils/display-name";
-import type { PageComponent } from "../../types";
 
 const AppEntryPage: PageComponent = () => {
   const router = useRouter();

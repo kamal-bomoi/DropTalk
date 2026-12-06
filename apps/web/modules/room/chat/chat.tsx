@@ -1,8 +1,9 @@
 import { Box, ScrollArea, Text } from "@mantine/core";
-import React, { useRef, useEffect } from "react";
-import { ChatMessageInput } from "./chat-message-input";
-import { ChatMessageCard } from "./chat-message-card";
+import type React from "react";
+import { useEffect, useRef } from "react";
 import { useRoomChatStore } from "../../../store/room-chat";
+import { ChatMessageCard } from "./chat-message-card";
+import { ChatMessageInput } from "./chat-message-input";
 
 interface Props {
   drawer?: boolean;

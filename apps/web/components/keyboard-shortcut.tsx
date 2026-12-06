@@ -1,4 +1,4 @@
-import { Kbd, Group, Text } from "@mantine/core";
+import { Group, Kbd, Text } from "@mantine/core";
 
 interface Props {
   shortcut: string;

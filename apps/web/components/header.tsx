@@ -1,6 +1,6 @@
 import { Box, Button, Container, Group, Text, ThemeIcon } from "@mantine/core";
-import Link from "next/link";
 import { IconMicrophone } from "@tabler/icons-react";
+import Link from "next/link";
 
 export const Header = () => {
   return (

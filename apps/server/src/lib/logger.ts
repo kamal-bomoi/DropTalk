@@ -1,16 +1,18 @@
+import { CustomError } from "@kamalyb/errors";
 import joi from "joi";
+import type { AnyObject } from "types";
 import winston, { format as f } from "winston";
 import { env } from "./env.js";
-import { CustomError } from "@kamalyb/errors";
 import { Sentry } from "./sentry.js";
-import type { AnyObject } from "types";
+
+const PATTERN = /\n/;
 
 const format = f.printf(({ level, message, timestamp, stack, extra }) => {
   const log = `${timestamp} ${level}: ${message}`;
 
   const m = `${log}${extra ? `. ${JSON.stringify(extra)}` : ""}`;
 
-  return stack ? `${m}\n${`${(stack as string).replace(/\n/, "")}`}` : m;
+  return stack ? `${m}\n${`${(stack as string).replace(PATTERN, "")}`}` : m;
 });
 
 const exclude = f((info) => {
@@ -61,7 +63,7 @@ interface Options {
 }
 
 class Logger {
-  private output: winston.Logger;
+  private readonly output: winston.Logger;
 
   constructor() {
     this.output = env.isProduction ? prod() : dev();

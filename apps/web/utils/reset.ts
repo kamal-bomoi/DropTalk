@@ -1,7 +1,7 @@
 import { useMicStore } from "../store/mic";
 import { usePeerStore } from "../store/peer";
 import { useProducerStore } from "../store/producer";
-import { useRoomStore, type RoomStore } from "../store/room";
+import { type RoomStore, useRoomStore } from "../store/room";
 import { useRoomChatStore } from "../store/room-chat";
 import { useTransportStore } from "../store/transport";
 import type { State } from "../types";

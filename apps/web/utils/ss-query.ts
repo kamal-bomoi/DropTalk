@@ -1,10 +1,10 @@
-import { parseapierror } from "./error";
 import type { AxiosError } from "axios";
-import type { GetServerSidePropsContext, GetServerSideProps } from "next";
-import type { ApiError } from "types";
+import type { GetServerSideProps, GetServerSidePropsContext } from "next";
+import type { AnyObject, ApiError } from "types";
+import { parseapierror } from "./error";
 
 export const ssquery =
-  <T extends { [key: string]: any }>(
+  <T extends AnyObject>(
     fn: (ctx: GetServerSidePropsContext) => Promise<{ props: T }>
   ): GetServerSideProps =>
   async (ctx) => {

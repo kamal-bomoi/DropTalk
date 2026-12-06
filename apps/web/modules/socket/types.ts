@@ -5,12 +5,12 @@ import type {
   RtpParameters,
   TransportOptions as TTransportOptions
 } from "mediasoup-client/types";
-import type {
-  ServerToClientEvents as TServerToClientEvents,
-  ClientToServerEvents as TClientToServerEvents,
-  Anything
-} from "types";
 import type { Socket } from "socket.io-client";
+import type {
+  Anything,
+  ClientToServerEvents as TClientToServerEvents,
+  ServerToClientEvents as TServerToClientEvents
+} from "types";
 
 type TransportOptions = {
   id: TTransportOptions["id"];

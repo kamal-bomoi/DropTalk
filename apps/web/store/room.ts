@@ -1,6 +1,6 @@
-import { createstore, type Set } from "../utils/store";
 import type { EventError } from "types";
 import type { State } from "../types";
+import { createstore, type Setter } from "../utils/store";
 
 export type RoomState =
   | "idle"
@@ -19,7 +19,7 @@ export interface RoomStore {
   in_session_at: string | null;
   setactivespeaker: (peer_id: string, speaking: boolean) => void;
   reset: (state?: State<RoomStore>) => void;
-  set: Set<RoomStore>;
+  set: Setter<RoomStore>;
 }
 
 export const useRoomStore = createstore<RoomStore>("Room", (set) => ({

@@ -1,5 +1,5 @@
-import { createstore } from "../utils/store";
 import type { User } from "types";
+import { createstore } from "../utils/store";
 
 export const REMEMBER_ME_KEY = "remember me";
 
@@ -53,8 +53,11 @@ function initial(): User | null {
 
     try {
       user = JSON.parse(raw);
-    } catch (e) {}
+    } catch (e) {
+      void e;
+    }
 
     return user;
-  } else return null;
+  }
+  return null;
 }

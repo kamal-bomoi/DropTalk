@@ -1,11 +1,11 @@
-import Head from "next/head";
 import { Box } from "@mantine/core";
+import Head from "next/head";
+import { CallToAction } from "../components/call-to-action";
+import { Features } from "../components/features";
+import { Footer } from "../components/footer";
 import { Header } from "../components/header";
 import { Hero } from "../components/hero";
-import { Features } from "../components/features";
 import { HowItWorks } from "../components/how-it-works";
-import { CallToAction } from "../components/call-to-action";
-import { Footer } from "../components/footer";
 
 const LandingPage = () => {
   return (

@@ -11,6 +11,7 @@ export const useShallow = <S, U>(
 
     return shallow(prev.current, next)
       ? (prev.current as U)
-      : (prev.current = next);
+      : // biome-ignore lint/suspicious/noAssignInExpressions: _
+        (prev.current = next);
   };
 };

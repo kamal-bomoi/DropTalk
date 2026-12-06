@@ -1,11 +1,11 @@
 import axios, { type AxiosError } from "axios";
-import { parseapierror } from "../utils/error";
 import { toast } from "react-toastify";
 import type { ApiError } from "types";
+import { parseapierror } from "../utils/error";
 
 export const api = axios.create({
   baseURL: `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:2300"}/api`,
-  timeout: 15000
+  timeout: 15_000
 });
 
 api.interceptors.response.use(
@@ -17,7 +17,7 @@ api.interceptors.response.use(
 
     const { errors } = parseapierror(error);
 
-    errors.forEach((error) => toast.error(error.message));
+    errors.forEach((error) => void toast.error(error.message));
 
     return Promise.reject(error);
   }

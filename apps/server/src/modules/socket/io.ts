@@ -1,21 +1,23 @@
-import consola from "consola";
 import fs from "node:fs";
+import type { Server } from "node:http";
 import path from "node:path";
+import consola from "consola";
 import { Server as SocketServer } from "socket.io";
+import type { User } from "types";
+import { env } from "../../lib/env.js";
+import { s } from "../../utils/schema.js";
 import { Peer } from "../mediasoup/peer.js";
 import { ondisconnect } from "./events/disconnect.js";
-import { env } from "../../lib/env.js";
-import { authenticate, onerror, validateargs } from "./utils.js";
-import { s } from "../../utils/schema.js";
-import type { Server } from "node:http";
-import type { User } from "types";
 import type {
-  ServerEvent,
-  TypedIO,
-  EventPayload,
+  E,
   EventCb,
-  E
+  EventPayload,
+  ServerEvent,
+  TypedIO
 } from "./types.js";
+import { authenticate, onerror, validateargs } from "./utils.js";
+
+const TS_PATTERN = /\.ts$/;
 
 class SocketIO {
   private io?: TypedIO;
@@ -29,8 +31,8 @@ class SocketIO {
         credentials: true
       },
       serveClient: false,
-      pingTimeout: 60000,
-      pingInterval: 15000,
+      pingTimeout: 60_000,
+      pingInterval: 15_000,
       path: "/ws",
       transports: ["websocket", "polling"]
     });
@@ -53,7 +55,7 @@ class SocketIO {
         socket.on(event.on, async (...args: unknown[]) => {
           if (!this.io) throw new Error("IO is not initialized.");
 
-          let t,
+          let t: ReturnType<typeof validateargs>,
             __request__: boolean | undefined = false,
             request_id: string | undefined;
 
@@ -63,13 +65,18 @@ class SocketIO {
             __request__ = t.__request__;
             request_id = t.request_id;
 
+            let eventpayload = t.eventpayload;
+
             if (event.input && t.eventpayload)
-              await s.validateasync(s.object(event.input(s)), t.eventpayload);
+              eventpayload = await s.validateasync(
+                s.object(event.input(s)),
+                t.eventpayload
+              );
 
             await event.invoke({
               io: this.io,
               socket,
-              payload: t.eventpayload as EventPayload<ServerEvent>,
+              payload: eventpayload as EventPayload<ServerEvent>,
               cb: t.cb as EventCb<ServerEvent>,
               event: event.on,
               peer
@@ -96,7 +103,7 @@ class SocketIO {
     const files = fs
       .readdirSync(dir)
       .filter((file) => !file.startsWith("disconnect"))
-      .map((file) => file.replace(/\.ts$/, ".js"));
+      .map((file) => file.replace(TS_PATTERN, ".js"));
 
     await Promise.all(
       files.map(async (file) => {

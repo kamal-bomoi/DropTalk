@@ -1,0 +1,16 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": "//",
+  "linter": {
+    "rules": {
+      "style": {
+        "useNodejsImportProtocol": "error",
+        "noProcessEnv": "error",
+        "useNodeAssertStrict": "error"
+      },
+      "suspicious": {
+        "noConsole": "error"
+      }
+    }
+  }
+}

@@ -1,11 +1,11 @@
+import { CustomError, NotFoundError } from "@kamalyb/errors";
 import cors from "cors";
 import express from "express";
+import list_routes from "express-list-routes";
 import helmet from "helmet";
 import { env } from "./lib/env.js";
-import { CustomError, NotFoundError } from "@kamalyb/errors";
-import { router as roomrouter } from "./modules/room/room.route.js";
 import { Sentry } from "./lib/sentry.js";
-import list_routes from "express-list-routes";
+import { router as roomrouter } from "./modules/room/room.route.js";
 
 export const app = express();
 

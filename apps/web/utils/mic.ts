@@ -9,7 +9,7 @@ export const micenabled = async (): Promise<boolean> => {
       audio: micstore.id ? { deviceId: micstore.id } : true
     });
 
-    stream.getTracks().forEach((track) => track.stop());
+    stream.getTracks().forEach((track) => void track.stop());
 
     return true;
   } catch (e) {

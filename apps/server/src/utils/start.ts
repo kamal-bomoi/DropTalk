@@ -1,5 +1,5 @@
-import type { Express } from "express";
 import type { Server } from "node:http";
+import type { Express } from "express";
 
 export const start = ({
   app,

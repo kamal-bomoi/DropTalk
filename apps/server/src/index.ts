@@ -1,13 +1,13 @@
+import type { Server } from "node:http";
 import cron from "node-cron";
 import { app } from "./app.js";
-import { workers } from "./modules/mediasoup/workers.js";
-import { logger } from "./lib/logger.js";
-import { shutdown } from "./utils/shutdown.js";
 import { env } from "./lib/env.js";
-import { io } from "./modules/socket/io.js";
-import { start } from "./utils/start.js";
+import { logger } from "./lib/logger.js";
 import { MediasoupRoom } from "./modules/mediasoup/room.js";
-import type { Server } from "node:http";
+import { workers } from "./modules/mediasoup/workers.js";
+import { io } from "./modules/socket/io.js";
+import { shutdown } from "./utils/shutdown.js";
+import { start } from "./utils/start.js";
 
 let server: Server;
 

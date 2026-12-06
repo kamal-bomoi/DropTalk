@@ -1,9 +1,9 @@
-import argon2 from "argon2";
-import { env } from "../../lib/env.js";
 import { BadRequestError, NotFoundError } from "@kamalyb/errors";
-import type { Room as RoomType, User, RoomVisibility, RoomStatus } from "types";
-import type { EventPayload } from "../socket/types.js";
+import argon2 from "argon2";
 import { nanoid } from "nanoid";
+import type { RoomStatus, Room as RoomType, RoomVisibility, User } from "types";
+import { env } from "../../lib/env.js";
+import type { EventPayload } from "../socket/types.js";
 
 export class Room {
   static rooms = new Map<string, Room>();

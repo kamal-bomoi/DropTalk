@@ -1,4 +1,4 @@
-import { NotInRoomError, NoProducerFoundError } from "../errors.js";
+import { NoProducerFoundError, NotInRoomError } from "../errors.js";
 import type { CallbackEvent } from "../types.js";
 
 export const handler: CallbackEvent<"close producer"> = {

@@ -1,10 +1,10 @@
-import { Box, Text, ThemeIcon, Stack, Modal, Slider } from "@mantine/core";
-import { Audio } from "../audio/audio";
-import { useConsumerStore } from "../../store/consumer";
-import { IconMicrophoneOff } from "@tabler/icons-react";
+import { Box, Modal, Slider, Stack, Text, ThemeIcon } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { useShallow } from "../../hooks/use-shallow";
+import { IconMicrophoneOff } from "@tabler/icons-react";
 import type { User } from "types";
+import { useShallow } from "../../hooks/use-shallow";
+import { useConsumerStore } from "../../store/consumer";
+import { Audio } from "../audio/audio";
 
 export const PeerBadge = ({
   peer,

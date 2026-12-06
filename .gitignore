@@ -42,8 +42,6 @@ yarn-error.log*
 .vercel
 
 ignore.txt
-nginx.conf
 todo
 *.stackdump
-.idea
-.vscode
+ignore.md

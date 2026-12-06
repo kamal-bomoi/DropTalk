@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { produce, type Draft } from "immer";
+import { type Draft, produce } from "immer";
 import { useCallback } from "react";
 import type { ServerToClientEvents } from "../modules/socket/types";
 

@@ -1,5 +1,5 @@
-import type { ValidationErrorItem } from "joi";
 import { CustomError, type ErrorProps } from "@kamalyb/errors";
+import type { ValidationErrorItem } from "joi";
 
 export class JoiValidationError extends CustomError {
   readonly status = 422;

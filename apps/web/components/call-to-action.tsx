@@ -1,6 +1,6 @@
-import { Box, Container, Text, rem, Title, Button } from "@mantine/core";
-import Link from "next/link";
+import { Box, Button, Container, rem, Text, Title } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
+import Link from "next/link";
 
 export const CallToAction = () => {
   return (

@@ -1,8 +1,8 @@
-import { useSocketQuery } from "../../hooks/use-socket-query";
-import { Center, Loader, Box, Text } from "@mantine/core";
-import { RoomCard } from "./room-card";
+import { Box, Center, Loader, Text } from "@mantine/core";
 import { Alert } from "../../components/alert";
+import { useSocketQuery } from "../../hooks/use-socket-query";
 import { useSocket } from "../socket/socket-provider";
+import { RoomCard } from "./room-card";
 
 export const Rooms = () => {
   const { state } = useSocket();
@@ -41,20 +41,12 @@ export const Rooms = () => {
     );
 
   if (data)
-    return (
-      <>
-        {data.rooms.length === 0 ? (
-          <Box py="xl" ta="center">
-            <Text c="dimmed">No rooms yet. Create one to get started.</Text>
-          </Box>
-        ) : (
-          <>
-            {data.rooms.map((room) => (
-              <RoomCard key={room._id} room={room} />
-            ))}
-          </>
-        )}
-      </>
+    return data.rooms.length === 0 ? (
+      <Box py="xl" ta="center">
+        <Text c="dimmed">No rooms yet. Create one to get started.</Text>
+      </Box>
+    ) : (
+      data.rooms.map((room) => <RoomCard key={room._id} room={room} />)
     );
 
   return null;

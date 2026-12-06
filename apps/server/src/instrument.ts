@@ -1,6 +1,6 @@
-import * as Sentry from "@sentry/node";
-import { env } from "./lib/env.js";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
+import { env } from "./lib/env.js";
+import { Sentry } from "./lib/sentry.js";
 
 if (env.SENTRY_DSN)
   Sentry.init({

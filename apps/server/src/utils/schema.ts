@@ -1,5 +1,6 @@
-import joi from "joi";
 import type { Schema, SchemaMap, ValidationOptions } from "joi";
+import joi from "joi";
+import type { Anything } from "types";
 
 export type S = typeof s;
 
@@ -29,10 +30,10 @@ const object = <T>(map: SchemaMap<T, true>) => joi.object<T, true>(map);
 
 const anyobject = () => joi.object();
 
-const validate = <T>(schema: Schema<T>, value: any) =>
+const validate = <T>(schema: Schema<T>, value: Anything) =>
   schema.validate(value, options);
 
-const validateasync = <T>(schema: Schema<T>, value: any) =>
+const validateasync = <T>(schema: Schema<T>, value: Anything) =>
   schema.validateAsync(value, options);
 
 export const s = {

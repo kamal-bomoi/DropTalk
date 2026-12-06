@@ -1,18 +1,19 @@
-import { io } from "socket.io-client";
+/** biome-ignore-all lint/style/useComponentExportOnlyModules: Socket.io exception */
 import {
   createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
   useEffect,
   useMemo,
-  useState,
   useRef,
-  useCallback,
-  type ReactNode,
-  useContext
+  useState
 } from "react";
-import { useUserStore } from "../../store/user";
 import { toast } from "react-toastify";
-import type { TypedSocket } from "./types";
+import { io } from "socket.io-client";
 import type { User } from "types";
+import { useUserStore } from "../../store/user";
+import type { TypedSocket } from "./types";
 
 type SocketState =
   | "idle"

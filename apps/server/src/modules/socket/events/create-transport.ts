@@ -1,7 +1,7 @@
-import { MediasoupRoom } from "../../mediasoup/room.js";
 import { env } from "../../../lib/env.js";
-import type { CallbackEvent } from "../types.js";
+import { MediasoupRoom } from "../../mediasoup/room.js";
 import type { AppData } from "../../mediasoup/types.js";
+import type { CallbackEvent } from "../types.js";
 
 export const handler: CallbackEvent<"create transport"> = {
   on: "create transport",
@@ -29,7 +29,7 @@ export const handler: CallbackEvent<"create transport"> = {
           }
         }
       ],
-      initialAvailableOutgoingBitrate: 1000000,
+      initialAvailableOutgoingBitrate: 1_000_000,
       enableUdp: true,
       enableTcp: true,
       preferUdp: true,
@@ -60,7 +60,7 @@ export const handler: CallbackEvent<"create transport"> = {
 
     peer.transports.set(transport.id, transport);
 
-    await transport.setMaxIncomingBitrate(1500000);
+    await transport.setMaxIncomingBitrate(1_500_000);
 
     cb({
       transport_options: {

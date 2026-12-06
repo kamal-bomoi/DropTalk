@@ -1,6 +1,7 @@
-import type { Room, ChatMessage, RoomVisibility } from "./room.js";
-import type { User } from "./user.js";
 import type { ErrorProps } from "./error.js";
+import type { Anything } from "./misc.js";
+import type { ChatMessage, Room, RoomVisibility } from "./room.js";
+import type { User } from "./user.js";
 
 type Cb<T> = (t: T) => void;
 
@@ -69,7 +70,7 @@ export interface ServerToClientEvents<
 
   "consumer score": (t: {
     consumer_id: string;
-    score: any;
+    score: Anything;
     peer_id: string;
   }) => void;
 
@@ -192,4 +193,4 @@ export interface InterServerEvents {
   ping: () => void;
 }
 
-export interface SocketData {}
+export type SocketData = {};

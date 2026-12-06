@@ -1,12 +1,12 @@
+import { Box, Button, Group, Stack, Text, Title } from "@mantine/core";
+import { useMounted } from "@mantine/hooks";
+import { IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import { Layout } from "../../components/layout";
 import { PageContainer } from "../../components/page-container";
-import { Box, Group, Button, Title, Text, Stack } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import type { PageComponent } from "../../types";
 import { CreateRoomModal } from "./create-room-modal";
 import { Rooms } from "./rooms";
-import { useMounted } from "@mantine/hooks";
-import type { PageComponent } from "../../types";
 
 export const RoomsPage: PageComponent = () => {
   const [opened, setopened] = useState(false);

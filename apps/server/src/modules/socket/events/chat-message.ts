@@ -1,7 +1,7 @@
+import { nanoid } from "nanoid";
+import type { ChatMessage } from "types";
 import { NotInRoomError } from "../errors.js";
 import type { Event } from "../types.js";
-import type { ChatMessage } from "types";
-import { nanoid } from "nanoid";
 
 export const handler: Event<"chat message"> = {
   on: "chat message",

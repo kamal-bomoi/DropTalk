@@ -1,22 +1,22 @@
 import {
-  Button,
-  Group,
-  TextInput,
-  Text,
-  Checkbox,
-  Stack,
-  PasswordInput,
   Box,
+  Button,
+  Checkbox,
+  Group,
+  PasswordInput,
+  Stack,
+  Text,
+  TextInput,
   Title
 } from "@mantine/core";
 import { useRouter } from "next/router";
-import { useSocket } from "../socket/socket-provider";
-import { request } from "../../utils/request";
-import { toast } from "react-toastify";
-import { micenabled } from "../../utils/mic";
 import { useState } from "react";
-import { useSettingsStore } from "../../store/settings";
+import { toast } from "react-toastify";
 import { useUpdateSocketQuery } from "../../hooks/use-update-socket-query";
+import { useSettingsStore } from "../../store/settings";
+import { micenabled } from "../../utils/mic";
+import { request } from "../../utils/request";
+import { useSocket } from "../socket/socket-provider";
 
 interface Props {
   oncancel: () => void;
@@ -75,6 +75,7 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
         autojoin || room.visibility === "private" ? "push" : "prefetch"
       ](`/app/rooms/${room._id}`);
     } catch (e) {
+      void e;
     } finally {
       setcreating(false);
     }

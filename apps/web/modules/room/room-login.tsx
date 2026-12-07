@@ -12,7 +12,6 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import type { Room } from "types";
 import { Layout } from "../../components/layout";
-import { micenabled } from "../../utils/mic";
 import { request } from "../../utils/request";
 import { useSocket } from "../socket/socket-provider";
 
@@ -67,7 +66,6 @@ export const RoomLogin = ({ room, onok }: Props) => {
               onSubmit={async (event) => {
                 event.preventDefault();
                 if (!socket) return toast.error("Web server is down");
-                if (!(await micenabled())) return;
                 setoking(true);
                 try {
                   const { ok } = await request({
@@ -88,6 +86,9 @@ export const RoomLogin = ({ room, onok }: Props) => {
                   label={<Text component="span">Password</Text>}
                   placeholder="Enter password"
                   required
+                  autoFocus
+                  autoComplete="current-password"
+                  maxLength={128}
                   value={password}
                   onChange={(e) => setpassword(e.currentTarget.value)}
                   size="md"

@@ -1,11 +1,17 @@
 import { env } from "../../../lib/env.js";
 import { MediasoupRoom } from "../../mediasoup/room.js";
 import type { AppData } from "../../mediasoup/types.js";
+import { require_access } from "../../room/access.js";
+import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
 export const handler: CallbackEvent<"create transport"> = {
   on: "create transport",
   invoke: async ({ peer, socket, payload: { room_id, direction }, cb }) => {
+    const doc = Room.findbyidorfail(room_id);
+
+    require_access(peer, doc);
+
     const room = MediasoupRoom.findbyid(room_id);
 
     const transport = await room.router.createWebRtcTransport<AppData>({

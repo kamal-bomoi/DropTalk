@@ -1,8 +1,14 @@
 import { MediasoupRoom } from "../../mediasoup/room.js";
+import { require_access } from "../../room/access.js";
+import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
 export const handler: CallbackEvent<"join"> = {
   on: "join",
+  input: (s) => ({
+    room_id: s.string().max(64),
+    rtp_capabilities: s.anyobject()
+  }),
   invoke: async ({ peer, payload, socket, cb }) => {
     if (peer.active_room_id)
       throw new Error(
@@ -10,6 +16,10 @@ export const handler: CallbackEvent<"join"> = {
           ? "You are already in this room."
           : "You are in another room."
       );
+
+    const doc = Room.findbyidorfail(payload.room_id);
+
+    require_access(peer, doc);
 
     const room = MediasoupRoom.findbyid(payload.room_id);
 

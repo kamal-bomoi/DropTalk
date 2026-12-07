@@ -22,7 +22,7 @@ export class Room {
 
   public visibility: RoomVisibility;
 
-  public password?: string;
+  private readonly password?: string;
 
   private constructor({
     name,

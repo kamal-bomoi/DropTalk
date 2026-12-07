@@ -18,6 +18,7 @@ export class Peer {
   public consumers: Map<string, Consumer>;
   public transports: Map<string, Transport<AppData>>;
   public socket: TypedSocket;
+  public verified_rooms: Set<string>;
 
   private constructor({ user, socket }: { user: User; socket: TypedSocket }) {
     this.user = user;
@@ -26,6 +27,7 @@ export class Peer {
     this.producers = new Map();
     this.consumers = new Map();
     this.transports = new Map();
+    this.verified_rooms = new Set();
   }
 
   static create(t: { user: User; socket: TypedSocket }) {

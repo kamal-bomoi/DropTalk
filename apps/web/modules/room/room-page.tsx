@@ -13,6 +13,7 @@ import { useSmallLayout } from "../../hooks/use-small-layout";
 import { useRoomStore } from "../../store/room";
 import { useRoomChatDrawer } from "../../store/room-chat-drawer";
 import type { PageComponent } from "../../types";
+import { request } from "../../utils/request";
 import { useSocket } from "../socket/socket-provider";
 import { Chat } from "./chat/chat";
 import { RoomError } from "./room-error";
@@ -29,7 +30,7 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
   const mounted = useMounted();
   const { join, leave, togglemute } = useRoom(room);
   const roomstate = useRoomStore((state) => state.state);
-  const { state } = useSocket();
+  const { socket, state } = useSocket();
   const [ok, setok] = useState(false);
   const called = useRef(false);
   const { replace, events } = useRouter();
@@ -38,6 +39,34 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
   const left = useRef(false);
 
   const locked = room.status === "protected";
+  const [checking, setchecking] = useState(locked);
+
+  useEffect(() => {
+    if (!locked || !socket || state !== "connected") return;
+
+    let cancelled = false;
+
+    setchecking(true);
+
+    request({
+      socket,
+      event: "room access",
+      payload: { room_id: room._id }
+    })
+      .then(({ granted }) => {
+        if (!cancelled) setok(granted);
+      })
+      .catch(() => {
+        if (!cancelled) setok(false);
+      })
+      .finally(() => {
+        if (!cancelled) setchecking(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [locked, socket, state, room._id]);
 
   useEffect(() => {
     if (
@@ -100,6 +129,13 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
         message="Connection failed. Try refreshing the page."
         wrap
       />
+    );
+
+  if (locked && checking)
+    return (
+      <AbsoluteCenter>
+        <Loader size="lg" />
+      </AbsoluteCenter>
     );
 
   if (locked && !ok) return <RoomLogin room={room} onok={setok} />;

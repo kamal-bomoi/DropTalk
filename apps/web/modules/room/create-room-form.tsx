@@ -14,7 +14,6 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import { useUpdateSocketQuery } from "../../hooks/use-update-socket-query";
 import { useSettingsStore } from "../../store/settings";
-import { micenabled } from "../../utils/mic";
 import { request } from "../../utils/request";
 import { useSocket } from "../socket/socket-provider";
 
@@ -52,17 +51,21 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
 
     if (!socket) return toast.error("Web server is down");
 
+    const password = form.password.trim();
+
+    if (form.require_password && (password.length < 5 || password.length > 128))
+      return toast.error("Password must be between 5 and 128 characters.");
+
     setcreating(true);
 
     try {
-      if (!(await micenabled())) return;
       const { room } = await request({
         socket,
         event: "create room",
         payload: {
           name: form.name,
           description: form.description,
-          password: (form.require_password && form.password) || undefined,
+          password: form.require_password ? password : undefined,
           visibility: form.private ? "private" : "public"
         }
       });
@@ -134,6 +137,11 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
               <PasswordInput
                 name="password"
                 placeholder="Password"
+                required={form.require_password}
+                minLength={5}
+                maxLength={128}
+                autoComplete="new-password"
+                description="At least 5 characters"
                 radius="md"
                 size="sm"
                 onChange={onchange}

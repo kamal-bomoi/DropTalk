@@ -2,7 +2,6 @@ import { Box, Button, Group, Text, ThemeIcon } from "@mantine/core";
 import { IconLock, IconUsers } from "@tabler/icons-react";
 import { useRouter } from "next/router";
 import type { Room } from "types";
-import { micenabled } from "../../utils/mic";
 
 interface Props {
   room: Room;
@@ -62,10 +61,8 @@ export const RoomCard = ({ room }: Props) => {
         radius="md"
         variant="light"
         color="indigo"
-        onClick={async () => {
-          if (!(await micenabled())) return;
-
-          await router.push(`/app/rooms/${room._id}`);
+        onClick={() => {
+          void router.push(`/app/rooms/${room._id}`);
         }}
       >
         Join

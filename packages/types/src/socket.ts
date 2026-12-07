@@ -99,6 +99,8 @@ export interface ServerToClientEvents<
 
   "room login": (t: { ok: boolean }) => void;
 
+  "room access": (t: { granted: boolean }) => void;
+
   "room session at": (t: { in_session_at: string }) => void;
 
   "transport closed": (t: { room_id: string }) => void;
@@ -182,6 +184,8 @@ export interface ClientToServerEvents<
     t: { new_display_name: string },
     cb: Cb<{ ok: false } | { ok: true; peer: User }>
   ) => void;
+
+  "room access": (t: { room_id: string }, cb: Cb<{ granted: boolean }>) => void;
 
   "room login": (
     t: { room_id: string; password: string },

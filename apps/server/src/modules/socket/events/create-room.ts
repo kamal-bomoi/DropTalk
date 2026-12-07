@@ -1,4 +1,5 @@
 import { MediasoupRoom } from "../../mediasoup/room.js";
+import { grant_access } from "../../room/access.js";
 import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
@@ -8,7 +9,7 @@ export const handler: CallbackEvent<"create room"> = {
     name: s.string().min(3),
     description: s.string().optional().max(140).allow(""),
     visibility: s.string().valid("private", "public"),
-    password: s.string().optional().min(5)
+    password: s.string().optional().min(5).max(128)
   }),
   invoke: async ({ payload, cb, io, peer, socket }) => {
     const room = await Room.create({
@@ -20,6 +21,8 @@ export const handler: CallbackEvent<"create room"> = {
       io,
       doc: room
     });
+
+    grant_access(peer, room);
 
     const r = {
       ...room.json(),

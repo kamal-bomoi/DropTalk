@@ -1,10 +1,10 @@
-import { createstore, type ZustandSet } from "../utils/store";
+import { createstore, type Setter } from "../utils/store";
 
 interface SettingsStore {
   auto_join_room: boolean;
   notify_on_join: boolean;
   message_timestamp: boolean;
-  set: ZustandSet<SettingsStore>;
+  set: Setter<SettingsStore>;
 }
 
 export const useSettingsStore = createstore<SettingsStore>(

@@ -121,7 +121,7 @@ export const validateargs = (
   return { eventpayload, cb: callbackfn, __request__, request_id };
 };
 
-const UserSchema = s.object<User>({
+const UserSchema = s.object<Pick<User, "_id" | "display_name">>({
   _id: s.string(),
   display_name: s.string()
 });

@@ -58,6 +58,7 @@ export const TextHyperlink = ({
             component="span"
             c="indigo"
             fw={600}
+            lh={1.45}
             style={
               token.self
                 ? {

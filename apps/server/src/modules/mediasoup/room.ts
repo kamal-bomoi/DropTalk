@@ -1,5 +1,6 @@
 import { NotFoundError } from "@kamalyb/errors";
 import type { Consumer, Producer, Router } from "mediasoup/types";
+import type { Room as RoomType } from "types";
 import { logger } from "../../lib/logger.js";
 import { Room } from "../room/room.model.js";
 import type { TypedIO } from "../socket/types.js";
@@ -96,6 +97,10 @@ export class MediasoupRoom {
 
   get members_count() {
     return this.peers.size;
+  }
+
+  get info(): Omit<RoomType, "members_count"> {
+    return this.doc.json();
   }
 
   join(peer: Peer): void {

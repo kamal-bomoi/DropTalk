@@ -1,4 +1,4 @@
-import { Box, Group, Text, useComputedColorScheme } from "@mantine/core";
+import { Badge, Box, Group, Text, useComputedColorScheme } from "@mantine/core";
 import { format } from "date-fns";
 import type { ChatMessage } from "types";
 import { TextHyperlink } from "../../../components/text-hyperlink";
@@ -12,21 +12,22 @@ interface Props {
 export const ChatMessageCard = ({ message }: Props) => {
   const timestamp = useSettingsStore((state) => state.message_timestamp);
   const user = useUserStore((state) => state.user);
-  const colorScheme = useComputedColorScheme("light");
+  const color_scheme = useComputedColorScheme("light");
   const mentions = message.mentions ?? [];
   const mentioned = Boolean(
     user && mentions.some((mention) => mention._id === user._id)
   );
 
   return (
-    <Group align="center" justify="center" px="md" py={4}>
+    <Group align="center" justify="center" px="md">
       <Box
         style={{
           wordBreak: "break-all",
           display: "block",
           overflow: "hidden",
           width: "100%",
-          padding: "6px 8px",
+          padding: "2px 8px",
+          lineHeight: 1.45,
           borderRadius: "var(--radius-app)",
           backgroundColor: mentioned
             ? "var(--color-primary-muted)"
@@ -42,18 +43,36 @@ export const ChatMessageCard = ({ message }: Props) => {
           </span>
         )}
         <Text
-          c={chatcolor(message.creator._id, colorScheme)}
+          c={
+            message.creator.is_bot
+              ? "grape"
+              : chatcolor(message.creator._id, color_scheme)
+          }
           style={{
-            display: "inline"
+            display: "inline",
+            lineHeight: 1.45
           }}
         >
           {message.creator.display_name}
         </Text>
+        {message.creator.is_bot && (
+          <Badge
+            component="span"
+            size="xs"
+            variant="light"
+            color="grape"
+            radius="sm"
+            ml={4}
+            style={{ verticalAlign: "middle" }}
+          >
+            BOT
+          </Badge>
+        )}
         <span style={{ color: "inherit" }}>: </span>
         <TextHyperlink
           mentions={mentions}
           me_id={user?._id}
-          style={{ display: "inline" }}
+          style={{ display: "inline", lineHeight: 1.45 }}
         >
           {message.content}
         </TextHyperlink>

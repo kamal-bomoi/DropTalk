@@ -1,5 +1,7 @@
 import { nanoid } from "nanoid";
 import type { ChatMessage } from "types";
+import { CHAT_TEXT_LIMIT } from "../../../utils/constants.js";
+import { handle_command } from "../../bot/bot.js";
 import { MediasoupRoom } from "../../mediasoup/room.js";
 import { NotInRoomError } from "../errors.js";
 import { find_mentions } from "../mentions.js";
@@ -8,7 +10,7 @@ import type { Event } from "../types.js";
 export const handler: Event<"chat message"> = {
   on: "chat message",
   input: (s) => ({
-    content: s.string().max(120)
+    content: s.string().max(CHAT_TEXT_LIMIT)
   }),
   invoke: ({ peer, payload, io }) => {
     if (!peer.active_room_id) throw new NotInRoomError();
@@ -30,5 +32,7 @@ export const handler: Event<"chat message"> = {
     };
 
     io.to(peer.active_room_id).emit("chat message", { message });
+
+    if (room) handle_command({ io, room, message });
   }
 };

@@ -30,6 +30,8 @@ const object = <T>(map: SchemaMap<T, true>) => joi.object<T, true>(map);
 
 const anyobject = () => joi.object();
 
+const array = () => joi.array().required();
+
 const validate = <T>(schema: Schema<T>, value: Anything) =>
   schema.validate(value, options);
 
@@ -44,6 +46,7 @@ export const s = {
   date,
   object,
   anyobject,
+  array,
   validate,
   validateasync
 } as const;

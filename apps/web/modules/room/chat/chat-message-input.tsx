@@ -1,11 +1,14 @@
-import { ActionIcon, Box, TextInput } from "@mantine/core";
+import { ActionIcon, Box, Group, Select, TextInput } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
-import { IconSend } from "@tabler/icons-react";
+import { IconGhost, IconSend } from "@tabler/icons-react";
 import type { KeyboardEvent } from "react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import type { User } from "types";
+import { useShallow } from "../../../hooks/use-shallow";
 import { usePeerStore } from "../../../store/peer";
+import { useRoomChatStore } from "../../../store/room-chat";
+import { useRoomChatCompose } from "../../../store/room-chat-compose";
 import { useUserStore } from "../../../store/user";
 import { CHAT_TEXT_LIMIT } from "../../../utils/constants";
 import { useSocket } from "../../socket/socket-provider";
@@ -24,9 +27,55 @@ export const ChatMessageInput = () => {
   const { socket } = useSocket();
   const peers = usePeerStore((state) => state.peers);
   const user = useUserStore((state) => state.user);
+  const {
+    whisper,
+    recipient_id: recipient,
+    focus_token,
+    toggle_whisper,
+    stop_whisper,
+    set_recipient,
+    reply_to
+  } = useRoomChatCompose(
+    useShallow((state) => ({
+      whisper: state.whisper,
+      recipient_id: state.recipient_id,
+      focus_token: state.focus_token,
+      toggle_whisper: state.toggle_whisper,
+      stop_whisper: state.stop_whisper,
+      set_recipient: state.set_recipient,
+      reply_to: state.reply_to
+    }))
+  );
   const ref = useRef<HTMLInputElement>(null);
 
-  useHotkeys([["c", () => ref.current?.focus()]]);
+  const reply_last = () => {
+    if (whisper || !user) return;
+
+    const messages = useRoomChatStore.getState().messages;
+
+    for (let index = messages.length - 1; index >= 0; index--) {
+      const message = messages[index];
+
+      if (!message || message.creator._id === user._id) continue;
+      if (!message.whisper_to?.some((recipient) => recipient._id === user._id))
+        continue;
+      if (!peers[message.creator._id]) continue;
+
+      reply_to(message.creator._id);
+      return;
+    }
+  };
+
+  useHotkeys([
+    ["c", () => ref.current?.focus()],
+    ["r", reply_last]
+  ]);
+
+  useEffect(() => {
+    if (!focus_token) return;
+
+    ref.current?.focus();
+  }, [focus_token]);
 
   const participants = useMemo(
     () =>
@@ -35,6 +84,14 @@ export const ChatMessageInput = () => {
         .sort((a, b) => a.display_name.localeCompare(b.display_name)),
     [peers, user]
   );
+
+  // Leave whisper mode when the selected recipient leaves the room.
+  useEffect(() => {
+    if (!recipient) return;
+
+    if (!participants.some((participant) => participant._id === recipient))
+      stop_whisper();
+  }, [participants, recipient, stop_whisper]);
 
   const matches = useMemo(() => {
     if (!mention) return [];
@@ -47,6 +104,9 @@ export const ChatMessageInput = () => {
 
   const open = Boolean(mention) && matches.length > 0;
   const active_index = matches.length ? active % matches.length : 0;
+  const recipient_name = participants.find(
+    (participant) => participant._id === recipient
+  )?.display_name;
 
   const update_mention = (value: string, caret: number) => {
     const before = value.slice(0, caret);
@@ -94,7 +154,14 @@ export const ChatMessageInput = () => {
 
     if (!content.trim()) return;
 
-    socket.emit("chat message", { content });
+    if (whisper && !recipient)
+      return toast.error("Select someone to whisper to.");
+
+    socket.emit(
+      "chat message",
+      whisper && recipient ? { content, whisper_to: [recipient] } : { content }
+    );
+
     setcontent("");
     setmention(null);
   };
@@ -129,6 +196,12 @@ export const ChatMessageInput = () => {
       }
     }
 
+    if (event.key === "Escape" && whisper) {
+      event.preventDefault();
+      stop_whisper();
+      return;
+    }
+
     if (event.key === "Enter") {
       event.preventDefault();
       send();
@@ -141,12 +214,56 @@ export const ChatMessageInput = () => {
         <MentionMenu users={matches} active={active_index} onselect={select} />
       )}
 
+      {whisper && (
+        <Group gap="xs" mb={6} wrap="nowrap" align="center">
+          <IconGhost size={16} color="var(--mantine-color-grape-5)" />
+          <Select
+            aria-label="Whisper recipient"
+            placeholder="Choose someone to whisper to"
+            data={participants.map((participant) => ({
+              value: participant._id,
+              label: participant.display_name
+            }))}
+            value={recipient}
+            onChange={set_recipient}
+            searchable
+            allowDeselect={false}
+            nothingFoundMessage="No one here"
+            size="xs"
+            radius="md"
+            comboboxProps={{ withinPortal: true }}
+            style={{ flex: 1, minWidth: 0 }}
+          />
+        </Group>
+      )}
+
       <TextInput
         ref={ref}
-        placeholder="Type a message..."
+        placeholder={
+          whisper
+            ? recipient_name
+              ? `Whisper to ${recipient_name}...`
+              : "Choose someone to whisper to..."
+            : "Type a message..."
+        }
         variant="filled"
         radius="md"
         size="md"
+        leftSectionPointerEvents="all"
+        leftSection={
+          <ActionIcon
+            variant={whisper ? "filled" : "subtle"}
+            color={whisper ? "grape" : "gray"}
+            size="sm"
+            radius="md"
+            onClick={toggle_whisper}
+            aria-label={whisper ? "Stop whispering" : "Whisper to someone"}
+            aria-pressed={whisper}
+            title={whisper ? "Stop whispering" : "Whisper to someone"}
+          >
+            <IconGhost size={16} />
+          </ActionIcon>
+        }
         rightSection={
           <ActionIcon
             variant="light"
@@ -159,7 +276,16 @@ export const ChatMessageInput = () => {
             <IconSend size={16} />
           </ActionIcon>
         }
-        styles={{ root: { width: "100%" } }}
+        styles={{
+          root: { width: "100%" },
+          input: whisper
+            ? {
+                borderColor: "var(--mantine-color-grape-5)",
+                borderWidth: 1,
+                borderStyle: "solid"
+              }
+            : undefined
+        }}
         value={content}
         aria-autocomplete="list"
         aria-expanded={open}

@@ -18,6 +18,8 @@ export interface ChatMessage {
   creator: User;
   created_at: string;
   mentions: User[];
+  /** Present only on whispers, listing who may receive the message. */
+  whisper_to?: User[];
 }
 
 export type RoomVisibility = "private" | "public";

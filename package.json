@@ -1,7 +1,10 @@
 {
   "name": "droptalk",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "start": "turbo start",
     "build": "turbo build",

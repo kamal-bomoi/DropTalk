@@ -178,7 +178,7 @@ export interface ClientToServerEvents<
 
   "consumer consumed": (t: { consumer_id: string }) => void;
 
-  "chat message": (t: { content: string }) => void;
+  "chat message": (t: { content: string; whisper_to?: string[] }) => void;
 
   "update display name": (
     t: { new_display_name: string },

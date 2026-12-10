@@ -1,11 +1,11 @@
-FROM node:20-slim AS builder
+FROM node:22-slim AS builder
 
 WORKDIR /app
 RUN corepack enable
 COPY . .
 RUN yarn dlx turbo prune --scope=server --docker
 
-FROM node:20-slim AS installer
+FROM node:22-slim AS installer
 WORKDIR /app
 
 ENV MEDIASOUP_SKIP_WORKER_PREBUILT_DOWNLOAD="true"
@@ -26,7 +26,7 @@ COPY turbo.json turbo.json
 
 RUN yarn server:build
 
-FROM node:20-slim AS runner
+FROM node:22-slim AS runner
 WORKDIR /app
 
 # RUN corepack enable

@@ -4,7 +4,6 @@ import express from "express";
 import list_routes from "express-list-routes";
 import helmet from "helmet";
 import { env } from "./lib/env.js";
-import { Sentry } from "./lib/sentry.js";
 import { router as roomrouter } from "./modules/room/room.route.js";
 
 export const app = express();
@@ -24,8 +23,6 @@ app.use("/api/rooms", roomrouter);
 app.use((req, _res, next) => {
   next(new NotFoundError(`Route: ${req.method} ${req.url} not found`));
 });
-
-Sentry.setupExpressErrorHandler(app);
 
 app.use(
   (

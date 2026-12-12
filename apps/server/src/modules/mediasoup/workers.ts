@@ -42,13 +42,10 @@ class MediasoupWorkers {
         });
 
         worker.on("died", (error) => {
-          // TODO
-          // logger.error({
-          //   error,
-          //   message: `mediasoup worker died: ${error.message}`
-          // });
-
-          logger.error(error);
+          logger.error({
+            error,
+            message: `mediasoup worker died: ${error.message}`
+          });
 
           on_fatal(error);
         });

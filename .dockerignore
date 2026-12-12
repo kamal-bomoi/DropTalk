@@ -10,7 +10,6 @@
 **/*.config.*
 apps/server/.madgerc
 ignore.*
-todo
 run.sh
 __.github__
 .git

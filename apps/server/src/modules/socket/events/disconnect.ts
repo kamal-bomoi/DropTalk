@@ -16,10 +16,8 @@ export const on_disconnect = (peer: Peer) => async (reason: string) => {
     const room = MediasoupRoom.find_by_id(rid);
 
     room.leave(peer);
-  } catch (e) {
-    const error = e as Error;
-
-    logger.error(`Failed to leave room. reason: ${error.message}`, error);
+  } catch (error) {
+    logger.error({ error, message: `failed to leave room.` });
   } finally {
     Peer.remove(peer);
   }

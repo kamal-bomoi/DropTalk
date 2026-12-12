@@ -8,7 +8,6 @@ import type { AnyObject, Anything, Fn, User } from "types";
 import { logger } from "./../../lib/logger.js";
 import { JoiValidationError } from "../../utils/error.js";
 import { s } from "../../utils/schema.js";
-import type { Peer } from "../mediasoup/peer.js";
 import { SocketEventError } from "./socket-event-error.js";
 import type {
   E,
@@ -152,7 +151,6 @@ export const on_error = ({
   error,
   socket,
   event,
-  peer,
   cb,
   __request__,
   request_id
@@ -160,7 +158,6 @@ export const on_error = ({
   error: Error;
   socket: TypedSocket;
   event: E;
-  peer: Peer;
   cb?: Fn;
   __request__?: boolean;
   request_id?: string;
@@ -168,13 +165,7 @@ export const on_error = ({
   const on = __request__ ? "request error" : "error";
 
   if (!(error instanceof CustomError) && !joi.isError(error))
-    logger.error(error, {
-      extra: {
-        event: event.on,
-        user: peer.user,
-        __request__
-      }
-    });
+    logger.error({ error, event: event.on, __request__ });
 
   const payload = socket_error(event, error, request_id);
 

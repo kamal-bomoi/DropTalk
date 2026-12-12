@@ -1,134 +1,104 @@
 import { CustomError } from "@kamalyb/errors";
 import joi from "joi";
-import type { AnyObject } from "types";
-import winston, { format as f } from "winston";
+import pino from "pino";
+import { to_error } from "../utils/error.js";
 import { env } from "./env.js";
 import { Sentry } from "./sentry.js";
 
-const PATTERN = /\n/;
-
-const format = f.printf(({ level, message, timestamp, stack, extra }) => {
-  const log = `${timestamp} ${level}: ${message}`;
-
-  const m = `${log}${extra ? `. ${JSON.stringify(extra)}` : ""}`;
-
-  return stack ? `${m}\n${`${(stack as string).replace(PATTERN, "")}`}` : m;
-});
-
-const exclude = f((info) => {
-  if (info.skip) return false;
-
-  return info;
-});
-
-const prodformat = f((info) => {
-  if (info.dev) return false;
-
-  Object.keys(info).forEach((key) => {
-    if (!["level", "message"].includes(key)) delete info[key];
-  });
-
-  return info;
-});
-
-const dev = () =>
-  winston.createLogger({
-    format: f.combine(
-      exclude(),
-      f.colorize({ all: true }),
-      f.timestamp({
-        format: "DD-MM-YYYY HH:mm:ss"
-      }),
-      f.errors({ stack: true }),
-      format
-    ),
-    transports: [new winston.transports.Console()]
-  });
-
-const prod = () =>
-  winston.createLogger({
-    format: f.combine(
-      prodformat(),
-      f.timestamp({
-        format: "DD-MM-YYYY HH:mm:ss"
-      }),
-      f.json()
-    ),
-    transports: [new winston.transports.Console()]
-  });
-
-interface Options {
-  extra?: AnyObject;
-  force?: boolean;
+export interface LogFields {
+  [key: string]: unknown;
 }
 
-class Logger {
-  private readonly output: winston.Logger;
+export interface LogPayload extends LogFields {
+  message: string;
+}
 
-  constructor() {
-    this.output = env.isProduction ? prod() : dev();
-  }
+export interface ErrorPayload extends LogFields {
+  error: unknown;
+  message?: string;
+}
 
-  info(
-    message: string,
-    {
-      dev: d = false
-    }: {
-      dev?: boolean;
-    } = {}
-  ) {
-    this.output.log({
-      level: "info",
-      message,
-      dev: d
-    });
-  }
+interface LogFn<P extends LogFields> {
+  (payload: P): void;
+  (module: string, payload: P): void;
+}
 
-  warn(message: string, extra?: AnyObject) {
-    if (env.SENTRY_DSN)
-      Sentry.captureMessage(message, {
-        level: "warning",
-        extra
-      });
+export interface Logger {
+  debug: LogFn<LogPayload>;
+  info: LogFn<LogPayload>;
+  warn: LogFn<LogPayload>;
+  error: LogFn<ErrorPayload>;
+  fatal: LogFn<ErrorPayload>;
+}
 
-    this.output.log({
-      level: "warn",
-      message,
-      extra,
-      dev: true
-    });
-  }
+type Level = "debug" | "info" | "warn" | "error" | "fatal";
 
-  error(message: string, error: Error, o?: Options): void;
-  error(error: Error, o?: Options): void;
-  error(a: string | Error, b?: Error | Options, c?: Options) {
-    const error = typeof a === "string" ? (b as Error) : a;
-    const o = (typeof a === "string" ? c : b) as Options;
-    const message = typeof a === "string" ? a : a.message;
+const output = pino({
+  level: env.isProduction ? "info" : "debug",
+  base: undefined,
+  errorKey: "error",
+  ...(env.isProduction && { timestamp: pino.stdTimeFunctions.isoTime }),
+  ...(env.isDevelopment && {
+    transport: {
+      target: "pino-pretty",
+      options: {
+        colorize: true,
+        translateTime: "SYS:hh:MM:ss TT"
+      }
+    }
+  })
+});
 
-    const report = !(error instanceof CustomError || joi.isError(error));
+export const logger: Logger = {
+  debug: make<LogPayload>("debug"),
+  info: make<LogPayload>("info"),
+  warn: make<LogPayload>("warn"),
+  error: make<ErrorPayload>("error"),
+  fatal: make<ErrorPayload>("fatal")
+};
 
-    if (report && env.SENTRY_DSN)
+function make<P extends LogFields>(level: Level): LogFn<P> {
+  return (a: string | P, b?: P) => {
+    const module = typeof a === "string" ? a : undefined;
+    const payload = (typeof a === "string" ? b : a) as P;
+
+    const { message, ...fields } = payload;
+
+    const line: LogFields = {
+      ...(module ? { module } : undefined),
+      ...fields
+    };
+
+    const is_error = level === "error" || level === "fatal";
+
+    if (is_error) {
+      const error = to_error(line.error);
+
+      if (error instanceof CustomError || joi.isError(error)) return;
+
+      line.error = error;
+    }
+
+    const text = is_error
+      ? ((message as string | undefined) ?? (line.error as Error).message)
+      : (message as string);
+
+    output[level](line, text);
+
+    if (!env.SENTRY_DSN) return;
+
+    if (level === "warn")
+      Sentry.captureMessage(text, { level: "warning", extra: line });
+
+    if (is_error) {
+      const { error, ...extra } = line;
+
       Sentry.withScope((scope) => {
-        scope.setLevel("error");
-
-        scope.setExtra("message", message);
-
-        if (o?.extra)
-          for (const key in o.extra) scope.setExtra(key, o.extra[key]);
+        scope.setLevel(level === "fatal" ? "fatal" : "error");
+        scope.setExtras({ ...extra, message: text });
 
         Sentry.captureException(error);
       });
-
-    this.output.log({
-      level: "error",
-      message,
-      stack: typeof a === "string" ? (b as Error).stack : a.stack,
-      dev: true,
-      skip: !report,
-      extra: o?.extra
-    });
-  }
+    }
+  };
 }
-
-export const logger = new Logger();

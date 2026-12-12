@@ -64,8 +64,6 @@ class SocketIO {
       socket.on(event.on, async (...args: unknown[]) => {
         if (!this.#io) throw new Error("IO is not initialized.");
 
-        // Optional so the catch can still settle the ack when
-        // validate_args() itself throws.
         let t: ReturnType<typeof validate_args> | undefined;
 
         try {
@@ -90,7 +88,6 @@ class SocketIO {
         } catch (e) {
           on_error({
             error: e as Error,
-            peer,
             socket,
             event,
             cb: t?.cb,

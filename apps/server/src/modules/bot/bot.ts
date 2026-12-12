@@ -51,13 +51,7 @@ export function handle_command({
 
     if (reply) emit({ io, room, content: reply });
   } catch (error) {
-    logger.error(error instanceof Error ? error : new Error(String(error)), {
-      extra: {
-        command: command.name,
-        room_id: room.id,
-        user: message.creator
-      }
-    });
+    logger.error({ error, command: command.name });
   }
 }
 

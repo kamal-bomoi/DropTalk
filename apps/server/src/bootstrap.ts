@@ -3,7 +3,6 @@ import { logger } from "./lib/logger.js";
 import { MediasoupRoom } from "./modules/mediasoup/room.js";
 import { workers } from "./modules/mediasoup/workers.js";
 import { io } from "./modules/socket/io.js";
-import { to_error } from "./utils/error.js";
 
 export const bootstrap = async ({
   server,
@@ -26,9 +25,7 @@ export const bootstrap = async ({
       try {
         MediasoupRoom.cleanup();
       } catch (error) {
-        // TODO
-        // logger.error({ error, message: "mediasoup cleanup failed" });
-        logger.error(to_error(error));
+        logger.error({ error, message: "mediasoup cleanup failed" });
       }
     },
     10 * 60 * 1000

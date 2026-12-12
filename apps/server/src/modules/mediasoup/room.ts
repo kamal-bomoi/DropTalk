@@ -143,26 +143,25 @@ export class MediasoupRoom {
     producer_peer: Peer;
     producer: Producer;
   }): Promise<void> {
-    if (!consumerpeer.rtp_capabilities)
-      return logger.warn(
-        `[create_consumer()] ${consumerpeer.user.display_name} does not have rtp capabilities`
-      );
+    if (!consumerpeer.rtp_capabilities) return;
 
     if (
       !this.router.canConsume({
         producerId: producer.id,
         rtpCapabilities: consumerpeer.rtp_capabilities
       })
-    )
-      return logger.warn(
-        `[create_consumer()] router cannot consume rtp capabilities`
-      );
+    ) {
+      logger.debug({
+        message: `[create_consumer] ${consumerpeer.user.display_name} cannot consume rtp capabilities in room ${this.id}`
+      });
+
+      return;
+    }
 
     const transports = Array.from(consumerpeer.transports.values());
     const transport = transports.find((t) => t.appData.direction === "receive");
 
-    if (!transport)
-      return logger.warn(`[create_consumer()] transport not found`);
+    if (!transport) return;
 
     let consumer: Consumer;
 
@@ -175,11 +174,13 @@ export class MediasoupRoom {
         ignoreDtx: true
       });
     } catch (e) {
-      const error = e as Error;
+      const reason = e instanceof Error ? e.message : String(e);
 
-      return logger.warn(
-        `[create_consumer()] cannot consume transport. ${error.message}`
-      );
+      logger.debug({
+        message: `[create_consumer] ${consumerpeer.user.display_name} failed to consume in room ${this.id}. reason: ${reason}`
+      });
+
+      return;
     }
 
     consumerpeer.consumers.set(consumer.id, consumer);

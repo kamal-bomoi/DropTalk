@@ -56,12 +56,12 @@ export const ChatMessageInput = () => {
     for (let index = messages.length - 1; index >= 0; index--) {
       const message = messages[index];
 
-      if (!message || message.creator._id === user._id) continue;
-      if (!message.whisper_to?.some((recipient) => recipient._id === user._id))
+      if (!message || message.creator.id === user.id) continue;
+      if (!message.whisper_to?.some((recipient) => recipient.id === user.id))
         continue;
-      if (!peers[message.creator._id]) continue;
+      if (!peers[message.creator.id]) continue;
 
-      reply_to(message.creator._id);
+      reply_to(message.creator.id);
       return;
     }
   };
@@ -80,7 +80,7 @@ export const ChatMessageInput = () => {
   const participants = useMemo(
     () =>
       Object.values(peers)
-        .filter((peer) => peer._id !== user?._id)
+        .filter((peer) => peer.id !== user?.id)
         .sort((a, b) => a.display_name.localeCompare(b.display_name)),
     [peers, user]
   );
@@ -89,7 +89,7 @@ export const ChatMessageInput = () => {
   useEffect(() => {
     if (!recipient) return;
 
-    if (!participants.some((participant) => participant._id === recipient))
+    if (!participants.some((participant) => participant.id === recipient))
       stop_whisper();
   }, [participants, recipient, stop_whisper]);
 
@@ -105,7 +105,7 @@ export const ChatMessageInput = () => {
   const open = Boolean(mention) && matches.length > 0;
   const active_index = matches.length ? active % matches.length : 0;
   const recipient_name = participants.find(
-    (participant) => participant._id === recipient
+    (participant) => participant.id === recipient
   )?.display_name;
 
   const update_mention = (value: string, caret: number) => {
@@ -221,7 +221,7 @@ export const ChatMessageInput = () => {
             aria-label="Whisper recipient"
             placeholder="Choose someone to whisper to"
             data={participants.map((participant) => ({
-              value: participant._id,
+              value: participant.id,
               label: participant.display_name
             }))}
             value={recipient}

@@ -13,35 +13,52 @@ class MediasoupWorkers {
     this.workers = [];
   }
 
-  async run() {
-    for (let i = 0; i < Object.keys(os.cpus()).length; i++) {
-      const worker = await mediasoup.createWorker({
-        logLevel: "warn",
-        logTags: [
-          "info",
-          "ice",
-          "dtls",
-          "rtp",
-          "srtp",
-          "rtcp",
-          "rtx",
-          "bwe",
-          "score",
-          "simulcast",
-          "svc",
-          "sctp"
-        ]
-      });
+  get name() {
+    return "mediasoup";
+  }
 
-      worker.on("died", (error) => {
-        logger.error(`mediasoup worker died. reason: ${error.message}`, error);
+  async run(on_fatal: (error: Error) => void) {
+    if (this.workers.length > 0)
+      throw new Error("Workers are already running.");
 
-        setTimeout(() => {
-          process.exit(1);
-        }, 2000);
-      });
+    try {
+      for (let i = 0; i < os.availableParallelism(); i++) {
+        const worker = await mediasoup.createWorker({
+          logLevel: "warn",
+          logTags: [
+            "info",
+            "ice",
+            "dtls",
+            "rtp",
+            "srtp",
+            "rtcp",
+            "rtx",
+            "bwe",
+            "score",
+            "simulcast",
+            "svc",
+            "sctp"
+          ]
+        });
 
-      this.workers.push(worker);
+        worker.on("died", (error) => {
+          // TODO
+          // logger.error({
+          //   error,
+          //   message: `mediasoup worker died: ${error.message}`
+          // });
+
+          logger.error(error);
+
+          on_fatal(error);
+        });
+
+        this.workers.push(worker);
+      }
+    } catch (error) {
+      this.close();
+
+      throw error;
     }
   }
 
@@ -58,6 +75,7 @@ class MediasoupWorkers {
     for (const worker of this.workers) worker.close();
 
     this.workers = [];
+    this.worker_idx = 0;
   }
 }
 

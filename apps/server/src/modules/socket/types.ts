@@ -11,9 +11,9 @@ import type { Socket, Server as SocketServer } from "socket.io";
 import type {
   Fn,
   InterServerEvents,
-  SocketData,
   ClientToServerEvents as TClientToServerEvents,
-  ServerToClientEvents as TServerToClientEvents
+  ServerToClientEvents as TServerToClientEvents,
+  User
 } from "types";
 import type { S } from "../../utils/schema.js";
 import type { Peer } from "../mediasoup/peer.js";
@@ -44,6 +44,10 @@ export type ClientToServerEvents = TClientToServerEvents<
 
 export type ServerEvent = keyof ClientToServerEvents;
 export type ClientEvent = keyof ServerToClientEvents;
+
+interface SocketData {
+  user: Omit<User, "is_bot">;
+}
 
 export type TypedIO = SocketServer<
   ClientToServerEvents,

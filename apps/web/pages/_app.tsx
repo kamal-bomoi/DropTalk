@@ -18,7 +18,6 @@ import { isFirefox } from "react-device-detect";
 import { Slide, ToastContainer } from "react-toastify";
 import { Alert } from "../components/alert";
 import { theme } from "../mantine/theme";
-// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Authenticated, Unauthenticated } from "../modules/auth/authenticate";
 import { SocketHandler } from "../modules/socket/socket-handler";
 import { SocketProvider } from "../modules/socket/socket-provider";
@@ -107,7 +106,7 @@ const App = ({ Component: C, pageProps }: AppProps) => {
 };
 
 const ThemedToastContainer = () => {
-  const colorScheme = useComputedColorScheme("light", {
+  const color_scheme = useComputedColorScheme("light", {
     getInitialValueInEffect: true
   });
 
@@ -121,7 +120,7 @@ const ThemedToastContainer = () => {
       pauseOnFocusLoss={false}
       transition={Slide}
       limit={5}
-      theme={colorScheme}
+      theme={color_scheme}
     />
   );
 };

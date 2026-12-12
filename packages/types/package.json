@@ -11,7 +11,8 @@
   },
   "scripts": {
     "dev": "tsc -w",
-    "build": "rimraf dist && tsc"
+    "build": "rimraf dist && tsc",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "tsconfig": "*",

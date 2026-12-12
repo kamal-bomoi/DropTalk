@@ -1,7 +1,7 @@
 import { toast } from "react-toastify";
 import { useMicStore } from "../store/mic";
 
-export const micenabled = async (): Promise<boolean> => {
+export const mic_enabled = async (): Promise<boolean> => {
   const micstore = useMicStore.getState();
 
   try {

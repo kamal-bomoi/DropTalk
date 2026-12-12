@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/style/useNamingConvention: env exception */
 import { cleanEnv, port, str } from "envalid";
 
 // biome-ignore lint/style/noProcessEnv: One-time envalid setup

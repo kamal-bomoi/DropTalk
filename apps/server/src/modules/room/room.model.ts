@@ -8,7 +8,7 @@ import type { EventPayload } from "../socket/types.js";
 export class Room {
   static rooms = new Map<string, Room>();
 
-  public readonly _id: string;
+  public readonly id: string;
 
   public name: string;
 
@@ -31,7 +31,7 @@ export class Room {
     password,
     creator
   }: EventPayload<"create room"> & { creator: User }) {
-    this._id = nanoid(6);
+    this.id = nanoid(6);
 
     this.name = name;
 
@@ -54,7 +54,7 @@ export class Room {
 
     const room = new Room(payload);
 
-    Room.rooms.set(room._id, room);
+    Room.rooms.set(room.id, room);
 
     return room;
   }
@@ -65,7 +65,7 @@ export class Room {
       .sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
   }
 
-  static findbyidorfail(id: string): Room {
+  static find_by_id_or_fail(id: string): Room {
     const room = Room.rooms.get(id);
 
     if (!room) throw new NotFoundError("Room does not exist");
@@ -79,27 +79,27 @@ export class Room {
     if (!room || (env.isDevelopment && room?.name.toLowerCase() === "test"))
       return false;
 
-    return Room.rooms.delete(room._id);
+    return Room.rooms.delete(room.id);
   }
 
   get status(): RoomStatus {
     return this.password ? "protected" : "unprotected";
   }
 
-  verifypassword(plain: string): Promise<boolean> {
+  verify_password(plain: string): Promise<boolean> {
     if (!this.password)
       throw new BadRequestError("Room is not password protected");
 
     return argon2.verify(this.password, plain);
   }
 
-  ispublic(): boolean {
+  is_public(): boolean {
     return this.visibility === "public";
   }
 
   json(): Omit<RoomType, "members_count"> {
     return {
-      _id: this._id,
+      id: this.id,
       name: this.name,
       description: this.description,
       created_at: this.created_at.toISOString(),

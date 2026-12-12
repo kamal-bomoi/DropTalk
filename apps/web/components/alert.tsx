@@ -16,7 +16,7 @@ import {
 import type { AxiosError } from "axios";
 import type { CSSProperties } from "react";
 import type { ApiError, EventError } from "types";
-import { parseapierror } from "../utils/error";
+import { parse_api_error } from "../utils/error";
 import { Layout } from "./layout";
 
 interface AlertProps {
@@ -83,7 +83,9 @@ export const Alert = ({ type, message, wrap, style }: AlertProps) => {
               <Stack gap={5}>
                 {("errors" in message
                   ? message.errors.map((m) => m.message)
-                  : parseapierror(message).errors.map((error) => error.message)
+                  : parse_api_error(message).errors.map(
+                      (error) => error.message
+                    )
                 ).map((m) => (
                   <Text key={m} fw={500} size="lg" c={color}>
                     {m}

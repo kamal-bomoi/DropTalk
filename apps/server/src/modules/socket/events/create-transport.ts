@@ -5,14 +5,14 @@ import { require_access } from "../../room/access.js";
 import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
-export const handler: CallbackEvent<"create transport"> = {
+export const create_transport: CallbackEvent<"create transport"> = {
   on: "create transport",
   invoke: async ({ peer, socket, payload: { room_id, direction }, cb }) => {
-    const doc = Room.findbyidorfail(room_id);
+    const doc = Room.find_by_id_or_fail(room_id);
 
     require_access(peer, doc);
 
-    const room = MediasoupRoom.findbyid(room_id);
+    const room = MediasoupRoom.find_by_id(room_id);
 
     const transport = await room.router.createWebRtcTransport<AppData>({
       listenInfos: [
@@ -41,14 +41,14 @@ export const handler: CallbackEvent<"create transport"> = {
       preferUdp: true,
       iceConsentTimeout: 20,
       appData: {
-        peer_id: peer.user._id,
+        peer_id: peer.user.id,
         direction
       }
     });
 
     transport.on("icestatechange", (state) => {
       if (state === "disconnected" || state === "closed") {
-        if (room.has(peer.user._id)) room.leave(peer);
+        if (room.has(peer.user.id)) room.leave(peer);
         else peer.reset();
 
         socket.emit("transport closed", { room_id: room.id });
@@ -57,7 +57,7 @@ export const handler: CallbackEvent<"create transport"> = {
 
     transport.on("dtlsstatechange", (state) => {
       if (state === "failed" || state === "closed") {
-        if (room.has(peer.user._id)) room.leave(peer);
+        if (room.has(peer.user.id)) room.leave(peer);
         else peer.reset();
 
         socket.emit("transport closed", { room_id: room.id });

@@ -10,7 +10,7 @@ import type { Event } from "../types.js";
 
 const WHISPER_RECIPIENTS_LIMIT = 8;
 
-export const handler: Event<"chat message"> = {
+export const chat_message: Event<"chat message"> = {
   on: "chat message",
   input: (s) => ({
     content: s.string().max(CHAT_TEXT_LIMIT),
@@ -24,7 +24,7 @@ export const handler: Event<"chat message"> = {
   invoke: ({ peer, payload, io }) => {
     if (!peer.active_room_id) throw new NotInRoomError();
 
-    const room = MediasoupRoom.findbyidsafe(peer.active_room_id);
+    const room = MediasoupRoom.find_by_id_safe(peer.active_room_id);
     const whisper = payload.whisper_to !== undefined;
 
     if (whisper && !room)
@@ -33,7 +33,7 @@ export const handler: Event<"chat message"> = {
     const recipients: User[] =
       whisper && room
         ? (payload.whisper_to ?? [])
-            .filter((id) => id !== peer.user._id && room.has(id))
+            .filter((id) => id !== peer.user.id && room.has(id))
             .map((id) => room.peers.get(id)!.user)
         : [];
 
@@ -43,12 +43,12 @@ export const handler: Event<"chat message"> = {
     const mentions = room
       ? find_mentions(
           payload.content,
-          room.findpeers().map((room_peer) => room_peer.user)
+          room.find_peers().map((room_peer) => room_peer.user)
         )
       : [];
 
     const message: ChatMessage = {
-      _id: nanoid(8),
+      id: nanoid(8),
       content: payload.content,
       creator: peer.user,
       created_at: new Date().toISOString(),
@@ -57,10 +57,10 @@ export const handler: Event<"chat message"> = {
     };
 
     if (whisper) {
-      const allowed = new Set([peer.user._id, ...recipients.map((u) => u._id)]);
+      const allowed = new Set([peer.user.id, ...recipients.map((u) => u.id)]);
 
-      for (const room_peer of room!.findpeers()) {
-        if (allowed.has(room_peer.user._id))
+      for (const room_peer of room!.find_peers()) {
+        if (allowed.has(room_peer.user.id))
           room_peer.notify("chat message", [{ message }]);
       }
 

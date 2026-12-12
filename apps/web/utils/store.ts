@@ -6,7 +6,7 @@ type Initializer<T> = StateCreator<T, [["zustand/devtools", never]]>;
 
 export type Setter<T> = Parameters<Initializer<Omit<T, "set">>>[0];
 
-export const createstore = <T extends object>(
+export const create_store = <T extends object>(
   name: string,
   initializer: Initializer<T>,
   options?: { persist?: boolean }

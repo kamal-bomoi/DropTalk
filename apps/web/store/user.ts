@@ -1,7 +1,7 @@
 import type { User } from "types";
-import { createstore } from "../utils/store";
+import { create_store } from "../utils/store";
 
-export const REMEMBER_ME_KEY = "remember me";
+export const REMEMBER_ME_KEY = "remember me:v2";
 
 const ME_KEY = "@me";
 
@@ -11,12 +11,15 @@ interface UserStore {
   update: (display_name: string, remember: boolean) => void;
 }
 
-export const useUserStore = createstore<UserStore>("User", (set) => ({
+export const useUserStore = create_store<UserStore>("User", (set) => ({
   user: initial(),
 
   load: (display_name, remember) =>
     set(() => {
-      const user = { _id: crypto.randomUUID().replace(/-/g, ""), display_name };
+      const user: User = {
+        id: crypto.randomUUID().replace(/-/g, ""),
+        display_name
+      };
 
       if (remember) {
         localStorage.setItem(REMEMBER_ME_KEY, JSON.stringify(true));
@@ -30,7 +33,7 @@ export const useUserStore = createstore<UserStore>("User", (set) => ({
     set((state) => {
       if (!state.user) throw new Error("Thou shalt not");
 
-      const user = { _id: state.user._id, display_name };
+      const user: User = { id: state.user.id, display_name };
 
       localStorage.setItem(REMEMBER_ME_KEY, JSON.stringify(remember));
 
@@ -59,5 +62,6 @@ function initial(): User | null {
 
     return user;
   }
+
   return null;
 }

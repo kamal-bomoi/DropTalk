@@ -119,8 +119,8 @@ function to_mention_segments(
     const key = name.toLowerCase();
     const existing = users_by_name.get(key);
 
-    if (existing) existing.push(mention._id);
-    else users_by_name.set(key, [mention._id]);
+    if (existing) existing.push(mention.id);
+    else users_by_name.set(key, [mention.id]);
   }
 
   if (!users_by_name.size)

@@ -17,21 +17,21 @@ import type { SocketEventHandler } from "./types";
 
 export const SocketHandler = () => {
   const { socket } = useSocket();
-  const updatequery = useUpdateSocketQuery();
-  const addchat = useRoomChatStore((state) => state.add);
-  const { setactivespeaker, setroomstore } = useRoomStore(
+  const update_query = useUpdateSocketQuery();
+  const add_chat = useRoomChatStore((state) => state.add);
+  const { set_active_speaker, set_room_store } = useRoomStore(
     useShallow((state) => ({
-      setactivespeaker: state.setactivespeaker,
-      setroomstore: state.set
+      set_active_speaker: state.set_active_speaker,
+      set_room_store: state.set
     }))
   );
-  const { addpeer, removepeer } = usePeerStore(
+  const { add_peer, remove_peer } = usePeerStore(
     useShallow((state) => ({
-      addpeer: state.add,
-      removepeer: state.remove
+      add_peer: state.add,
+      remove_peer: state.remove
     }))
   );
-  const consumerstore = useConsumerStore(
+  const consumer_store = useConsumerStore(
     useShallow((state) => ({
       add: state.add,
       remove: state.remove,
@@ -40,7 +40,7 @@ export const SocketHandler = () => {
     }))
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: addchat and consumerstore.add are stable
+  // biome-ignore lint/correctness/useExhaustiveDependencies: add_chat and consumer_store.add are stable
   useEffect(() => {
     if (!socket) return;
 
@@ -57,12 +57,12 @@ export const SocketHandler = () => {
       app_data,
       producer_paused
     }) => {
-      const receivetransport = useTransportStore.getState().receive_transport;
+      const receive_transport = useTransportStore.getState().receive_transport;
 
-      if (!receivetransport) return;
+      if (!receive_transport) return;
 
       try {
-        const consumer = await receivetransport.consume({
+        const consumer = await receive_transport.consume({
           id,
           producerId: producer_id,
           kind,
@@ -73,7 +73,7 @@ export const SocketHandler = () => {
           }
         });
 
-        consumerstore.add({
+        consumer_store.add({
           consumer,
           paused: producer_paused,
           peer_id
@@ -90,7 +90,7 @@ export const SocketHandler = () => {
     };
 
     const on_new_peer: SocketEventHandler<"new peer"> = ({ peer }) => {
-      addpeer(peer);
+      add_peer(peer);
 
       if (useSettingsStore.getState().notify_on_join)
         toast.info(`${peer.display_name} has joined the room`);
@@ -99,51 +99,51 @@ export const SocketHandler = () => {
     const on_consumer_closed: SocketEventHandler<"consumer closed"> = ({
       peer_id
     }) => {
-      consumerstore.remove(peer_id);
+      consumer_store.remove(peer_id);
     };
 
     const on_consumer_paused: SocketEventHandler<"consumer paused"> = ({
       peer_id
     }) => {
-      consumerstore.pause(peer_id);
+      consumer_store.pause(peer_id);
     };
 
     const on_consumer_resumed: SocketEventHandler<"consumer resumed"> = ({
       peer_id
     }) => {
-      consumerstore.resume(peer_id);
+      consumer_store.resume(peer_id);
     };
 
     const on_peer_left: SocketEventHandler<"peer left"> = ({ peer }) => {
-      removepeer(peer._id);
+      remove_peer(peer.id);
     };
 
     const on_active_speaker: SocketEventHandler<"active speaker"> = ({
       peer_id,
       speaking
     }) => {
-      setactivespeaker(peer_id, speaking);
+      set_active_speaker(peer_id, speaking);
     };
 
     const on_peer_updated: SocketEventHandler<"peer updated"> = ({ peer }) => {
-      updatequery("rooms", (draft) => {
+      update_query("rooms", (draft) => {
         draft.rooms.forEach((room) => {
-          if (room.creator._id === peer._id)
+          if (room.creator.id === peer.id)
             room.creator.display_name = peer.display_name;
         });
       });
     };
 
     const on_delete_room: SocketEventHandler<"delete room"> = ({ room_id }) => {
-      updatequery("rooms", (draft) => {
-        const index = draft.rooms.findIndex((room) => room._id === room_id);
+      update_query("rooms", (draft) => {
+        const index = draft.rooms.findIndex((room) => room.id === room_id);
 
         if (index > -1) draft.rooms.splice(index, 1);
       });
     };
 
     const on_create_room: SocketEventHandler<"create room"> = ({ room }) => {
-      updatequery("rooms", (draft) => {
+      update_query("rooms", (draft) => {
         draft.rooms.unshift(room);
       });
     };
@@ -151,21 +151,21 @@ export const SocketHandler = () => {
     const on_chat_message: SocketEventHandler<"chat message"> = ({
       message
     }) => {
-      const { opened, unread, setunread } = useRoomChatDrawer.getState();
-      const userid = useUserStore.getState().user?._id;
+      const { opened, unread, set_unread } = useRoomChatDrawer.getState();
+      const user_id = useUserStore.getState().user?.id;
       const matches = window.matchMedia(SMALL_LAYOUT).matches;
 
-      if (!opened && matches && message.creator._id !== userid && !unread)
-        setunread(true);
+      if (!opened && matches && message.creator.id !== user_id && !unread)
+        set_unread(true);
 
-      addchat(message);
+      add_chat(message);
     };
 
     const on_update_room_members_count: SocketEventHandler<
       "update room members count"
     > = ({ room_id, members_count }) => {
-      updatequery("rooms", (draft) => {
-        const room = draft.rooms.find((room) => room._id === room_id);
+      update_query("rooms", (draft) => {
+        const room = draft.rooms.find((room) => room.id === room_id);
 
         if (room) room.members_count = members_count;
       });
@@ -174,7 +174,7 @@ export const SocketHandler = () => {
     const on_room_session_at: SocketEventHandler<"room session at"> = ({
       in_session_at
     }) => {
-      setroomstore({ in_session_at });
+      set_room_store({ in_session_at });
     };
 
     const on_transport_closed: SocketEventHandler<"transport closed"> = () => {

@@ -18,16 +18,16 @@ import { request } from "../../utils/request";
 import { useSocket } from "../socket/socket-provider";
 
 interface Props {
-  oncancel: () => void;
+  on_cancel: () => void;
 }
 
-export const CreateRoomForm = ({ oncancel }: Props) => {
+export const CreateRoomForm = ({ on_cancel }: Props) => {
   const { socket } = useSocket();
   const router = useRouter();
-  const [creating, setcreating] = useState(false);
-  const autojoin = useSettingsStore((state) => state.auto_join_room);
+  const [creating, set_creating] = useState(false);
+  const auto_join = useSettingsStore((state) => state.auto_join_room);
   const update = useUpdateSocketQuery();
-  const [form, setform] = useState({
+  const [form, set_form] = useState({
     name: "",
     description: "",
     private: false,
@@ -35,8 +35,8 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
     password: ""
   });
 
-  const onchange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setform((prev) => ({
+  const on_change = (event: React.ChangeEvent<HTMLInputElement>) => {
+    set_form((prev) => ({
       ...prev,
       [event.target.name]: ["private", "require_password"].includes(
         event.target.name
@@ -46,7 +46,7 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
     }));
   };
 
-  const onsubmit = async (event: React.ChangeEvent<HTMLFormElement>) => {
+  const on_submit = async (event: React.ChangeEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!socket) return toast.error("Web server is down");
@@ -56,7 +56,7 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
     if (form.require_password && (password.length < 5 || password.length > 128))
       return toast.error("Password must be between 5 and 128 characters.");
 
-    setcreating(true);
+    set_creating(true);
 
     try {
       const { room } = await request({
@@ -69,23 +69,23 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
           visibility: form.private ? "private" : "public"
         }
       });
-      oncancel();
+      on_cancel();
       update("rooms", (draft) => {
         draft.rooms.unshift(room);
       });
 
       await router[
-        autojoin || room.visibility === "private" ? "push" : "prefetch"
-      ](`/app/rooms/${room._id}`);
+        auto_join || room.visibility === "private" ? "push" : "prefetch"
+      ](`/app/rooms/${room.id}`);
     } catch (e) {
       void e;
     } finally {
-      setcreating(false);
+      set_creating(false);
     }
   };
 
   return (
-    <form onSubmit={onsubmit}>
+    <form onSubmit={on_submit}>
       <Text c="dimmed" mb="lg">
         Rooms are deleted when everyone leaves.
       </Text>
@@ -102,7 +102,7 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
               autoComplete="off"
               radius="md"
               size="sm"
-              onChange={onchange}
+              onChange={on_change}
             />
             <TextInput
               name="description"
@@ -111,7 +111,7 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
               autoComplete="off"
               radius="md"
               size="sm"
-              onChange={onchange}
+              onChange={on_change}
             />
           </Stack>
         </Box>
@@ -125,13 +125,13 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
               name="private"
               label={<Text component="span">Private room</Text>}
               size="sm"
-              onChange={onchange}
+              onChange={on_change}
             />
             <Checkbox
               name="require_password"
               label={<Text component="span">Require password to join</Text>}
               size="sm"
-              onChange={onchange}
+              onChange={on_change}
             />
             {form.require_password && (
               <PasswordInput
@@ -144,14 +144,14 @@ export const CreateRoomForm = ({ oncancel }: Props) => {
                 description="At least 5 characters"
                 radius="md"
                 size="sm"
-                onChange={onchange}
+                onChange={on_change}
               />
             )}
           </Stack>
         </Box>
 
         <Group justify="flex-end" gap="sm" mt="md">
-          <Button variant="subtle" color="gray" radius="md" onClick={oncancel}>
+          <Button variant="subtle" color="gray" radius="md" onClick={on_cancel}>
             Cancel
           </Button>
           <Button

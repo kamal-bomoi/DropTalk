@@ -196,5 +196,3 @@ export interface ClientToServerEvents<
 export interface InterServerEvents {
   ping: () => void;
 }
-
-export type SocketData = {};

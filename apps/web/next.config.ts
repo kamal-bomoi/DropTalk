@@ -10,7 +10,8 @@ const config: NextConfig = {
     optimizePackageImports: ["@mantine/core", "@mantine/hooks"]
   },
   typedRoutes: true,
-  devIndicators: false
+  devIndicators: false,
+  agentRules: false
 };
 
 export default config;

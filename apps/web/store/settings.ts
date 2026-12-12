@@ -1,4 +1,4 @@
-import { createstore, type Setter } from "../utils/store";
+import { create_store, type Setter } from "../utils/store";
 
 interface SettingsStore {
   auto_join_room: boolean;
@@ -7,7 +7,7 @@ interface SettingsStore {
   set: Setter<SettingsStore>;
 }
 
-export const useSettingsStore = createstore<SettingsStore>(
+export const useSettingsStore = create_store<SettingsStore>(
   "Settings",
   (set) => ({
     auto_join_room: true,

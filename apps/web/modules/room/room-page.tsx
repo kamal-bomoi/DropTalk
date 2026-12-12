@@ -28,10 +28,10 @@ interface Props {
 export const RoomPage: PageComponent<Props> = ({ room }) => {
   useActiveSpeaker();
   const mounted = useMounted();
-  const { join, leave, togglemute } = useRoom(room);
-  const roomstate = useRoomStore((state) => state.state);
+  const { join, leave, toggle_mute } = useRoom(room);
+  const room_state = useRoomStore((state) => state.state);
   const { socket, state } = useSocket();
-  const [ok, setok] = useState(false);
+  const [ok, set_ok] = useState(false);
   const called = useRef(false);
   const { replace, events } = useRouter();
   const matches = useSmallLayout();
@@ -39,34 +39,34 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
   const left = useRef(false);
 
   const locked = room.status === "protected";
-  const [checking, setchecking] = useState(locked);
+  const [checking, set_checking] = useState(locked);
 
   useEffect(() => {
     if (!locked || !socket || state !== "connected") return;
 
     let cancelled = false;
 
-    setchecking(true);
+    set_checking(true);
 
     request({
       socket,
       event: "room access",
-      payload: { room_id: room._id }
+      payload: { room_id: room.id }
     })
       .then(({ granted }) => {
-        if (!cancelled) setok(granted);
+        if (!cancelled) set_ok(granted);
       })
       .catch(() => {
-        if (!cancelled) setok(false);
+        if (!cancelled) set_ok(false);
       })
       .finally(() => {
-        if (!cancelled) setchecking(false);
+        if (!cancelled) set_checking(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [locked, socket, state, room._id]);
+  }, [locked, socket, state, room.id]);
 
   useEffect(() => {
     if (
@@ -81,13 +81,13 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
   }, [state, ok, locked, join]);
 
   useEffect(() => {
-    if (roomstate !== "closed") return;
+    if (room_state !== "closed") return;
 
     toast.error("Audio connection lost");
     replace("/app/rooms");
-  }, [roomstate, replace]);
+  }, [room_state, replace]);
 
-  const safeleave = useCallback(async () => {
+  const safe_leave = useCallback(async () => {
     if (left.current) return;
 
     left.current = true;
@@ -95,13 +95,13 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
   }, [leave]);
 
   const exit = useCallback(async () => {
-    await safeleave();
+    await safe_leave();
     await replace("/app/rooms");
-  }, [safeleave, replace]);
+  }, [safe_leave, replace]);
 
   useEffect(() => {
     const listener = async () => {
-      await safeleave();
+      await safe_leave();
     };
 
     events.on("routeChangeStart", listener);
@@ -109,9 +109,9 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
     return () => {
       events.off("routeChangeStart", listener);
     };
-  }, [events, safeleave]);
+  }, [events, safe_leave]);
 
-  useHotkeys([["m", togglemute]]);
+  useHotkeys([["m", toggle_mute]]);
 
   if (!mounted) return null;
 
@@ -138,13 +138,13 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
       </AbsoluteCenter>
     );
 
-  if (locked && !ok) return <RoomLogin room={room} onok={setok} />;
+  if (locked && !ok) return <RoomLogin room={room} on_ok={set_ok} />;
 
-  if (roomstate === "error") return <RoomError />;
+  if (room_state === "error") return <RoomError />;
 
-  if (roomstate === "closed") return null;
+  if (room_state === "closed") return null;
 
-  if (roomstate === "connected")
+  if (room_state === "connected")
     return (
       <Layout title={`${room.name} | DropTalk`}>
         <Box
@@ -157,7 +157,7 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
             overflow: "hidden"
           }}
         >
-          <RoomPanel room={room} actions={{ leave: exit, togglemute }} />
+          <RoomPanel room={room} actions={{ leave: exit, toggle_mute }} />
           {matches ? (
             <>
               <Box

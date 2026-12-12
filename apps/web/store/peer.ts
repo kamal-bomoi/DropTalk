@@ -1,6 +1,6 @@
 import { produce } from "immer";
 import type { User } from "types";
-import { createstore } from "../utils/store";
+import { create_store } from "../utils/store";
 
 interface PeerStore {
   peers: Record<string, User>;
@@ -9,14 +9,14 @@ interface PeerStore {
   reset: () => void;
 }
 
-export const usePeerStore = createstore<PeerStore>("Peer", (set) => ({
+export const usePeerStore = create_store<PeerStore>("Peer", (set) => ({
   peers: {},
   add: (peer) =>
     set((state) => {
       return {
         peers: {
           ...state.peers,
-          [peer._id]: peer
+          [peer.id]: peer
         }
       };
     }),

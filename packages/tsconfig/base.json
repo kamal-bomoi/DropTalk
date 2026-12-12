@@ -4,8 +4,8 @@
   "compilerOptions": {
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "target": "ES2022",
-    "lib": ["ES2022"],
+    "target": "es2022",
+    "lib": ["ESNext"],
     "allowJs": false,
     "resolveJsonModule": true,
     "moduleDetection": "force",

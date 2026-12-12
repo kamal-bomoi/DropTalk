@@ -1,14 +1,14 @@
-import { createstore } from "../utils/store";
+import { create_store } from "../utils/store";
 
 interface RoomChatDrawer {
   opened: boolean;
   unread: boolean;
   open: () => void;
   close: () => void;
-  setunread: (value: boolean) => void;
+  set_unread: (value: boolean) => void;
 }
 
-export const useRoomChatDrawer = createstore<RoomChatDrawer>(
+export const useRoomChatDrawer = create_store<RoomChatDrawer>(
   "RoomChatDrawer",
   (set) => ({
     opened: false,
@@ -21,6 +21,6 @@ export const useRoomChatDrawer = createstore<RoomChatDrawer>(
     close: () => {
       set({ opened: false });
     },
-    setunread: (unread) => set({ unread })
+    set_unread: (unread) => set({ unread })
   })
 );

@@ -26,32 +26,32 @@ const overload = `
   ();
 `;
 
-const overloaderror = new Error(
+const overload_error = new Error(
   `Parameters must satisfy the following overload: ${overload}`
 );
 
-export const validateargs = (
+export const validate_args = (
   ...args: Anything[]
 ): {
-  eventpayload: EventPayload<ServerEvent> | undefined;
+  event_payload: EventPayload<ServerEvent> | undefined;
   cb: Fn | undefined;
   __request__?: boolean | undefined;
   request_id?: string;
 } => {
-  if (!args.length) return { eventpayload: undefined, cb: undefined };
+  if (!args.length) return { event_payload: undefined, cb: undefined };
 
-  if (args.length > 2) throw overloaderror;
+  if (args.length > 2) throw overload_error;
 
   const [data, cb] = args;
 
-  let callbackfn: (() => void) | undefined;
-  let eventpayload: EventPayload<ServerEvent> | undefined;
+  let callback_fn: (() => void) | undefined;
+  let event_payload: EventPayload<ServerEvent> | undefined;
 
   let __request__ = false;
   let request_id: string | undefined;
 
   const set = (p: { [key: string]: unknown }) => {
-    if (!isobject(p))
+    if (!is_object(p))
       throw new ValidationError("Expected data to be an object.");
 
     if (typeof p.__request__ === "undefined")
@@ -90,39 +90,39 @@ export const validateargs = (
   };
 
   if (data && cb) {
-    if (!isobject(data))
+    if (!is_object(data))
       throw new ValidationError("Expected data to be an object.");
 
-    if (!isfunction(cb))
+    if (!is_function(cb))
       throw new ValidationError("Expected callback to be a function.");
 
-    eventpayload = set(data);
-    callbackfn = cb;
+    event_payload = set(data);
+    callback_fn = cb;
   } else if (data && !cb && typeof data !== "function") {
-    if (!isobject(data))
+    if (!is_object(data))
       throw new ValidationError("Expected data to be an object.");
 
-    eventpayload = set(data);
-    callbackfn = undefined;
+    event_payload = set(data);
+    callback_fn = undefined;
   } else if (data && !cb && typeof data === "function") {
-    eventpayload = undefined;
-    callbackfn = data;
+    event_payload = undefined;
+    callback_fn = data;
   } else if (!data && !cb) {
-    eventpayload = undefined;
-    callbackfn = undefined;
+    event_payload = undefined;
+    callback_fn = undefined;
   } else if (!data && cb) {
-    if (!isfunction(cb))
+    if (!is_function(cb))
       throw new ValidationError("Expected callback to be a function.");
 
-    eventpayload = undefined;
-    callbackfn = cb;
-  } else throw overloaderror;
+    event_payload = undefined;
+    callback_fn = cb;
+  } else throw overload_error;
 
-  return { eventpayload, cb: callbackfn, __request__, request_id };
+  return { event_payload, cb: callback_fn, __request__, request_id };
 };
 
-const UserSchema = s.object<Pick<User, "_id" | "display_name">>({
-  _id: s.string(),
+const UserSchema = s.object<Pick<User, "id" | "display_name">>({
+  id: s.string(),
   display_name: s.string()
 });
 
@@ -135,24 +135,25 @@ export const authenticate: Parameters<TypedIO["use"]>[0] = (socket, next) => {
 
   try {
     parsed = JSON.parse(raw);
-  } catch (e) {
-    void e;
+  } catch {
+    return next(new NotAuthorizedError());
   }
 
-  if (!parsed) return next(new NotAuthorizedError());
-
-  const { error } = UserSchema.validate(parsed);
+  const { error, value } = UserSchema.validate(parsed);
 
   if (error) return next(new NotAuthorizedError());
+
+  socket.data.user = value;
 
   next();
 };
 
-export const onerror = ({
+export const on_error = ({
   error,
   socket,
   event,
   peer,
+  cb,
   __request__,
   request_id
 }: {
@@ -160,48 +161,43 @@ export const onerror = ({
   socket: TypedSocket;
   event: E;
   peer: Peer;
+  cb?: Fn;
   __request__?: boolean;
   request_id?: string;
 }) => {
   const on = __request__ ? "request error" : "error";
 
-  if (error instanceof CustomError)
-    return socket.emit(
-      on,
-      new SocketEventError(event.on, error.serialize(), request_id)
-    );
+  if (!(error instanceof CustomError) && !joi.isError(error))
+    logger.error(error, {
+      extra: {
+        event: event.on,
+        user: peer.user,
+        __request__
+      }
+    });
 
-  if (joi.isError(error))
-    return socket.emit(
-      on,
-      new SocketEventError(
-        event.on,
-        new JoiValidationError(error.details).serialize(),
-        request_id
-      )
-    );
+  const payload = socket_error(event, error, request_id);
 
-  logger.error(error, {
-    extra: {
-      event: event.on,
-      user: peer.user,
-      __request__
-    }
-  });
+  socket.emit(on, payload);
 
-  return socket.emit(
-    on,
-    new SocketEventError(
-      event.on,
-      {
-        message: error.message
-      },
-      request_id
-    )
-  );
+  cb?.(payload);
 };
 
-function isobject(x: unknown) {
+function socket_error(event: E, error: Error, request_id?: string) {
+  if (error instanceof CustomError)
+    return new SocketEventError(event.on, error.serialize(), request_id);
+
+  if (joi.isError(error))
+    return new SocketEventError(
+      event.on,
+      new JoiValidationError(error.details).serialize(),
+      request_id
+    );
+
+  return new SocketEventError(event.on, { message: error.message }, request_id);
+}
+
+function is_object(x: unknown) {
   return !(
     typeof x !== "object" ||
     Array.isArray(x) ||
@@ -211,6 +207,6 @@ function isobject(x: unknown) {
   );
 }
 
-function isfunction(x: unknown) {
+function is_function(x: unknown) {
   return typeof x === "function";
 }

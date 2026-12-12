@@ -66,7 +66,7 @@ export const Chat: React.FC<Props> = ({ drawer }) => {
           </Box>
         ) : (
           messages.map((message) => (
-            <ChatMessageCard key={message._id} message={message} />
+            <ChatMessageCard key={message.id} message={message} />
           ))
         )}
       </ScrollArea>

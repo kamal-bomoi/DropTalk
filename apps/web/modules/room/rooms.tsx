@@ -46,7 +46,7 @@ export const Rooms = () => {
         <Text c="dimmed">No rooms yet. Create one to get started.</Text>
       </Box>
     ) : (
-      data.rooms.map((room) => <RoomCard key={room._id} room={room} />)
+      data.rooms.map((room) => <RoomCard key={room.id} room={room} />)
     );
 
   return null;

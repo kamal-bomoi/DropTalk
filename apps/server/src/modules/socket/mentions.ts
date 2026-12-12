@@ -1,10 +1,5 @@
 import type { User } from "types";
 
-/**
- * Finds `@Display Name` mentions in a chat message and returns the mentioned
- * users. Names are matched case-insensitively, with longer names taking
- * precedence so `@Sam Doe` is not also treated as `@Sam`.
- */
 export function find_mentions(content: string, users: User[]): User[] {
   const users_by_name = new Map<string, User[]>();
 
@@ -38,7 +33,7 @@ export function find_mentions(content: string, users: User[]): User[] {
 
     if (!name) continue;
 
-    for (const user of users_by_name.get(name) ?? []) found.set(user._id, user);
+    for (const user of users_by_name.get(name) ?? []) found.set(user.id, user);
   }
 
   return Array.from(found.values());

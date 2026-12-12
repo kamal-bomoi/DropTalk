@@ -15,8 +15,8 @@ export class MediasoupRoom {
   public router: Router;
   public in_session_at?: Date | null;
 
-  private readonly io: TypedIO;
-  private readonly doc: Room;
+  readonly #io: TypedIO;
+  readonly #doc: Room;
 
   private constructor({
     router,
@@ -27,10 +27,10 @@ export class MediasoupRoom {
     io: TypedIO;
     doc: Room;
   }) {
-    this.id = doc._id;
+    this.id = doc.id;
     this.router = router;
-    this.io = io;
-    this.doc = doc;
+    this.#io = io;
+    this.#doc = doc;
 
     this.peers = new Map<string, Peer>();
   }
@@ -64,10 +64,10 @@ export class MediasoupRoom {
 
   static cleanup() {
     for (const room of MediasoupRoom.rooms.values())
-      if (room.isstale()) room.cleanup();
+      if (room.is_stale()) room.cleanup();
   }
 
-  static findbyid(room_id: string): MediasoupRoom {
+  static find_by_id(room_id: string): MediasoupRoom {
     const room = this.rooms.get(room_id);
 
     if (!room) throw new NotFoundError("Mediasoup room does not exist");
@@ -75,12 +75,12 @@ export class MediasoupRoom {
     return room;
   }
 
-  static findbyidsafe(room_id: string): MediasoupRoom | undefined {
+  static find_by_id_safe(room_id: string): MediasoupRoom | undefined {
     return this.rooms.get(room_id);
   }
 
-  static async findorcreate(io: TypedIO, doc: Room): Promise<MediasoupRoom> {
-    const room = this.rooms.get(doc._id);
+  static async find_or_create(io: TypedIO, doc: Room): Promise<MediasoupRoom> {
+    const room = this.rooms.get(doc.id);
 
     if (room) return room;
 
@@ -91,7 +91,7 @@ export class MediasoupRoom {
     return this.rooms.delete(room_id);
   }
 
-  get rtpcapabilities() {
+  get rtp_capabilities() {
     return this.router.rtpCapabilities;
   }
 
@@ -100,11 +100,11 @@ export class MediasoupRoom {
   }
 
   get info(): Omit<RoomType, "members_count"> {
-    return this.doc.json();
+    return this.#doc.json();
   }
 
   join(peer: Peer): void {
-    if (this.peers.has(peer.user._id))
+    if (this.peers.has(peer.user.id))
       throw new Error("You have already joined this room");
 
     if (!this.members_count) this.in_session_at = new Date();
@@ -115,18 +115,18 @@ export class MediasoupRoom {
       }
     ]);
 
-    this.peers.set(peer.user._id, peer);
+    this.peers.set(peer.user.id, peer);
 
-    if (this.doc.ispublic())
-      this.io.emit("update room members count", {
+    if (this.#doc.is_public())
+      this.#io.emit("update room members count", {
         room_id: this.id,
         members_count: this.members_count
       });
   }
 
-  findpeers({ except }: { except?: string } = { except: undefined }): Peer[] {
+  find_peers({ except }: { except?: string } = { except: undefined }): Peer[] {
     return Array.from(this.peers.values()).filter(
-      (peer) => peer.user._id !== except
+      (peer) => peer.user.id !== except
     );
   }
 
@@ -134,7 +134,7 @@ export class MediasoupRoom {
     return this.peers.has(peer_id);
   }
 
-  async createconsumer({
+  async create_consumer({
     consumer_peer: consumerpeer,
     producer_peer: producerpeer,
     producer
@@ -145,7 +145,7 @@ export class MediasoupRoom {
   }): Promise<void> {
     if (!consumerpeer.rtp_capabilities)
       return logger.warn(
-        `[createconsumer()] ${consumerpeer.user.display_name} does not have rtp capabilities`
+        `[create_consumer()] ${consumerpeer.user.display_name} does not have rtp capabilities`
       );
 
     if (
@@ -155,14 +155,14 @@ export class MediasoupRoom {
       })
     )
       return logger.warn(
-        `[createconsumer()] router cannot consume rtp capabilities`
+        `[create_consumer()] router cannot consume rtp capabilities`
       );
 
     const transports = Array.from(consumerpeer.transports.values());
     const transport = transports.find((t) => t.appData.direction === "receive");
 
     if (!transport)
-      return logger.warn(`[createconsumer()] transport not found`);
+      return logger.warn(`[create_consumer()] transport not found`);
 
     let consumer: Consumer;
 
@@ -178,7 +178,7 @@ export class MediasoupRoom {
       const error = e as Error;
 
       return logger.warn(
-        `[createconsumer()] cannot consume transport. ${error.message}`
+        `[create_consumer()] cannot consume transport. ${error.message}`
       );
     }
 
@@ -193,7 +193,7 @@ export class MediasoupRoom {
       consumerpeer.notify("consumer closed", [
         {
           consumer_id: consumer.id,
-          peer_id: producerpeer.user._id
+          peer_id: producerpeer.user.id
         }
       ]);
     });
@@ -202,7 +202,7 @@ export class MediasoupRoom {
       consumerpeer.notify("consumer paused", [
         {
           consumer_id: consumer.id,
-          peer_id: producerpeer.user._id
+          peer_id: producerpeer.user.id
         }
       ]);
     });
@@ -211,7 +211,7 @@ export class MediasoupRoom {
       consumerpeer.notify("consumer resumed", [
         {
           consumer_id: consumer.id,
-          peer_id: producerpeer.user._id
+          peer_id: producerpeer.user.id
         }
       ]);
     });
@@ -220,7 +220,7 @@ export class MediasoupRoom {
       consumerpeer.notify("consumer score", [
         {
           consumer_id: consumer.id,
-          peer_id: producerpeer.user._id,
+          peer_id: producerpeer.user.id,
           score
         }
       ]);
@@ -228,7 +228,7 @@ export class MediasoupRoom {
 
     consumerpeer.notify("new consumer", [
       {
-        peer_id: producerpeer.user._id,
+        peer_id: producerpeer.user.id,
         producer_id: producer.id,
         id: consumer.id,
         kind: consumer.kind,
@@ -245,16 +245,16 @@ export class MediasoupRoom {
   leave(peer: Peer): void {
     if (
       !peer.active_room_id ||
-      !this.peers.has(peer.user._id) ||
+      !this.peers.has(peer.user.id) ||
       peer.active_room_id !== this.id
     )
       return;
 
     peer.reset();
-    this.peers.delete(peer.user._id);
+    this.peers.delete(peer.user.id);
 
-    if (this.doc.ispublic())
-      this.io.emit("update room members count", {
+    if (this.#doc.is_public())
+      this.#io.emit("update room members count", {
         room_id: this.id,
         members_count: this.members_count
       });
@@ -266,15 +266,15 @@ export class MediasoupRoom {
       const deleted = Room.delete(this.id);
 
       if (deleted) {
-        if (this.doc.ispublic())
-          this.io.emit("delete room", { room_id: this.id });
+        if (this.#doc.is_public())
+          this.#io.emit("delete room", { room_id: this.id });
         else peer.socket.emit("delete room", { room_id: this.id });
       }
 
       MediasoupRoom.remove(this.id);
     } else if (
-      this.doc.visibility === "private" &&
-      this.doc.creator._id === peer.user._id
+      this.#doc.visibility === "private" &&
+      this.#doc.creator.id === peer.user.id
     )
       peer.socket.emit("delete room", { room_id: this.id });
 
@@ -289,16 +289,17 @@ export class MediasoupRoom {
     MediasoupRoom.remove(id);
     Room.delete(id);
 
-    this.io.emit("delete room", { room_id: id });
+    this.#io.emit("delete room", { room_id: id });
   }
 
-  isstale(): boolean {
+  is_stale(): boolean {
     const tenminutes = 10 * 60 * 1000;
 
     const now = Date.now();
 
     return (
-      now - this.doc.created_at.getTime() >= tenminutes && this.peers.size === 0
+      now - this.#doc.created_at.getTime() >= tenminutes &&
+      this.peers.size === 0
     );
   }
 }

@@ -40,7 +40,7 @@ export function handle_command({
 
   const now = Date.now();
   const room_cooldowns = get_cooldowns(room);
-  const key = `${message.creator._id}:${command.name}`;
+  const key = `${message.creator.id}:${command.name}`;
 
   if ((room_cooldowns.get(key) ?? 0) > now) return;
 
@@ -86,13 +86,13 @@ function emit({
   if (!text) return;
 
   const message: ChatMessage = {
-    _id: nanoid(8),
+    id: nanoid(8),
     content: text,
     creator: BOT_USER,
     created_at: new Date().toISOString(),
     mentions: find_mentions(
       text,
-      room.findpeers().map((peer) => peer.user)
+      room.find_peers().map((peer) => peer.user)
     )
   };
 

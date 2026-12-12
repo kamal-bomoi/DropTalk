@@ -7,7 +7,7 @@ import { useRoomStore } from "../store/room";
 import { useUserStore } from "../store/user";
 import { ThemeToggle } from "./theme-toggle";
 
-const navitems = [
+const nav_items = [
   { href: "/app/rooms", label: "Rooms", icon: IconUsers },
   { href: "/app/settings", label: "Settings", icon: IconSettings }
 ] as const;
@@ -16,8 +16,8 @@ export function AppSidebar() {
   const router = useRouter();
   const pathname = router.pathname;
   const user = useUserStore((state) => state.user);
-  const roomstate = useRoomStore((state) => state.state);
-  const inroom = roomstate === "connected";
+  const room_state = useRoomStore((state) => state.state);
+  const in_room = room_state === "connected";
 
   const matches = useMediaQuery("(max-width: 768px)", true, {
     getInitialValueInEffect: false
@@ -44,10 +44,10 @@ export function AppSidebar() {
             style={{
               textDecoration: "none",
               color: "inherit",
-              pointerEvents: inroom ? "none" : undefined
+              pointerEvents: in_room ? "none" : undefined
             }}
-            aria-disabled={inroom}
-            tabIndex={inroom ? -1 : 0}
+            aria-disabled={in_room}
+            tabIndex={in_room ? -1 : 0}
           >
             <Group gap="xs">
               <ThemeIcon variant="transparent">
@@ -63,7 +63,7 @@ export function AppSidebar() {
       </Box>
 
       <Stack gap={4} p="sm" style={{ flex: 1 }}>
-        {navitems.map(({ href, label, icon: Icon }) => {
+        {nav_items.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
 
           return (
@@ -72,7 +72,7 @@ export function AppSidebar() {
               component={Link}
               href={href}
               style={{
-                pointerEvents: inroom ? "none" : undefined,
+                pointerEvents: in_room ? "none" : undefined,
                 borderRadius: "var(--radius-app)",
                 padding: "10px 12px",
                 textDecoration: "none",
@@ -81,7 +81,7 @@ export function AppSidebar() {
                   : "transparent"
               }}
               onMouseEnter={(e) => {
-                if (!inroom && !active) {
+                if (!in_room && !active) {
                   e.currentTarget.style.backgroundColor = "var(--color-shade)";
                 }
               }}
@@ -89,8 +89,8 @@ export function AppSidebar() {
                 if (!active)
                   e.currentTarget.style.backgroundColor = "transparent";
               }}
-              aria-disabled={inroom}
-              tabIndex={inroom ? -1 : 0}
+              aria-disabled={in_room}
+              tabIndex={in_room ? -1 : 0}
             >
               <Group gap="sm">
                 <ThemeIcon
@@ -119,7 +119,7 @@ export function AppSidebar() {
           <Box
             component="button"
             type="button"
-            onClick={() => !inroom && router.push("/app/settings")}
+            onClick={() => !in_room && router.push("/app/settings")}
             style={{
               width: "100%",
               border: "none",
@@ -127,9 +127,9 @@ export function AppSidebar() {
               borderRadius: "var(--radius-app)",
               padding: "10px 12px",
               textAlign: "left",
-              pointerEvents: inroom ? "none" : undefined
+              pointerEvents: in_room ? "none" : undefined
             }}
-            disabled={inroom}
+            disabled={in_room}
           >
             <Group gap="sm">
               <ThemeIcon size="md" radius="xl" color="indigo" variant="light">

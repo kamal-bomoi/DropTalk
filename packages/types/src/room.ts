@@ -1,7 +1,7 @@
 import type { User } from "./user.js";
 
 export interface Room {
-  _id: string;
+  id: string;
   name: string;
   description?: string;
   created_at: string;
@@ -13,7 +13,7 @@ export interface Room {
 }
 
 export interface ChatMessage {
-  _id: string;
+  id: string;
   content: string;
   creator: User;
   created_at: string;

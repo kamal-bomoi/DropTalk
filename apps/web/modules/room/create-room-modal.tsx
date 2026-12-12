@@ -3,14 +3,14 @@ import { CreateRoomForm } from "./create-room-form";
 
 interface Props {
   opened: boolean;
-  setopened: (value: boolean) => void;
+  set_opened: (value: boolean) => void;
 }
 
-export const CreateRoomModal = ({ opened, setopened }: Props) => {
+export const CreateRoomModal = ({ opened, set_opened }: Props) => {
   return (
     <Modal
       opened={opened}
-      onClose={() => setopened(false)}
+      onClose={() => set_opened(false)}
       title={
         <Text fw={700} size="xl">
           Create a room
@@ -32,7 +32,7 @@ export const CreateRoomModal = ({ opened, setopened }: Props) => {
         }
       }}
     >
-      <CreateRoomForm oncancel={() => setopened(false)} />
+      <CreateRoomForm on_cancel={() => set_opened(false)} />
     </Modal>
   );
 };

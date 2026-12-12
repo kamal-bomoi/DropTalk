@@ -9,7 +9,7 @@ import { CreateRoomModal } from "./create-room-modal";
 import { Rooms } from "./rooms";
 
 export const RoomsPage: PageComponent = () => {
-  const [opened, setopened] = useState(false);
+  const [opened, set_opened] = useState(false);
   const mounted = useMounted();
 
   if (!mounted) return null;
@@ -36,7 +36,7 @@ export const RoomsPage: PageComponent = () => {
             leftSection={<IconPlus size={18} />}
             size="md"
             radius="md"
-            onClick={() => setopened(true)}
+            onClick={() => set_opened(true)}
           >
             New room
           </Button>
@@ -58,7 +58,7 @@ export const RoomsPage: PageComponent = () => {
         </Stack>
       </PageContainer>
 
-      <CreateRoomModal opened={opened} setopened={setopened} />
+      <CreateRoomModal opened={opened} set_opened={set_opened} />
     </Layout>
   );
 };

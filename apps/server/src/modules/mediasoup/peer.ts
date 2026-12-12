@@ -9,7 +9,7 @@ import type { ServerToClientEvents, TypedSocket } from "../socket/types.js";
 import type { AppData } from "./types.js";
 
 export class Peer {
-  private static readonly peers: Map<string, Peer> = new Map();
+  private static readonly PEERS: Map<string, Peer> = new Map();
 
   public user: User;
   public active_room_id?: string;
@@ -33,28 +33,28 @@ export class Peer {
   static create(t: { user: User; socket: TypedSocket }) {
     const peer = new Peer(t);
 
-    this.peers.set(peer.user._id, peer);
+    this.PEERS.set(peer.user.id, peer);
 
     return peer;
   }
 
   static remove(peer: Peer): boolean {
-    return this.peers.delete(peer.user._id);
+    return this.PEERS.delete(peer.user.id);
   }
 
-  private closeproducers(): void {
+  private close_producers(): void {
     for (const producer of this.producers.values()) producer.close();
 
     this.producers.clear();
   }
 
-  private closetransports(): void {
+  private close_transports(): void {
     for (const transport of this.transports.values()) transport.close();
 
     this.transports.clear();
   }
 
-  private closeconsumers(): void {
+  private close_consumers(): void {
     for (const consumer of this.consumers.values()) consumer.close();
 
     this.consumers.clear();
@@ -68,9 +68,9 @@ export class Peer {
   }
 
   reset(): void {
-    this.closeproducers();
-    this.closetransports();
-    this.closeconsumers();
+    this.close_producers();
+    this.close_transports();
+    this.close_consumers();
 
     this.active_room_id = undefined;
     this.rtp_capabilities = undefined;

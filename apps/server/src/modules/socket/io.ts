@@ -1,31 +1,34 @@
-import fs from "node:fs";
 import type { Server } from "node:http";
-import path from "node:path";
 import consola from "consola";
 import { Server as SocketServer } from "socket.io";
-import type { User } from "types";
 import { env } from "../../lib/env.js";
 import { s } from "../../utils/schema.js";
 import { Peer } from "../mediasoup/peer.js";
-import { ondisconnect } from "./events/disconnect.js";
+import { on_disconnect } from "./events/disconnect.js";
+import { handlers } from "./events/index.js";
 import type {
   E,
   EventCb,
   EventPayload,
   ServerEvent,
-  TypedIO
+  TypedIO,
+  TypedSocket
 } from "./types.js";
-import { authenticate, onerror, validateargs } from "./utils.js";
-
-const TS_PATTERN = /\.ts$/;
+import { authenticate, on_error, validate_args } from "./utils.js";
 
 class SocketIO {
-  private io?: TypedIO;
+  #io?: TypedIO;
 
   public events = new Map<ServerEvent, E>();
 
-  async initialize(server: Server) {
-    this.io = new SocketServer(server, {
+  get name() {
+    return "socket.io";
+  }
+
+  initialize(server: Server): void {
+    if (this.#io) throw new Error("Socket.IO is already initialized.");
+
+    this.#io = new SocketServer(server, {
       cors: {
         origin: env.WEB_URL.split(",").filter(Boolean),
         credentials: true
@@ -37,83 +40,78 @@ class SocketIO {
       transports: ["websocket", "polling"]
     });
 
-    await this.loadevents();
+    for (const event of handlers) {
+      if (this.events.has(event.on))
+        throw new Error(`Duplicate handler for "${event.on}".`);
 
-    this.io.use(authenticate);
+      this.events.set(event.on, event);
+    }
 
-    this.io.on("connection", (socket) => {
-      const raw = socket.handshake.query["@me"] as string;
-      const user = JSON.parse(raw) as User;
-      const peer = Peer.create({ user, socket });
+    this.#io.use(authenticate);
 
-      if (env.isDevelopment)
-        consola.info(`${peer.user.display_name} connected.`);
-
-      socket.join(peer.user._id);
-
-      for (const event of this.events.values()) {
-        socket.on(event.on, async (...args: unknown[]) => {
-          if (!this.io) throw new Error("IO is not initialized.");
-
-          let t: ReturnType<typeof validateargs>,
-            __request__: boolean | undefined = false,
-            request_id: string | undefined;
-
-          try {
-            t = validateargs(...args);
-
-            __request__ = t.__request__;
-            request_id = t.request_id;
-
-            let eventpayload = t.eventpayload;
-
-            if (event.input && t.eventpayload)
-              eventpayload = await s.validateasync(
-                s.object(event.input(s)),
-                t.eventpayload
-              );
-
-            await event.invoke({
-              io: this.io,
-              socket,
-              payload: eventpayload as EventPayload<ServerEvent>,
-              cb: t.cb as EventCb<ServerEvent>,
-              event: event.on,
-              peer
-            });
-          } catch (e) {
-            onerror({
-              error: e as Error,
-              peer,
-              socket,
-              event,
-              __request__,
-              request_id
-            });
-          }
-        });
-      }
-
-      socket.on("disconnect", ondisconnect(peer));
-    });
+    this.#io.on("connection", (socket) => this.#on_connection(socket));
   }
 
-  private async loadevents() {
-    const dir = path.resolve(import.meta.dirname, "events");
-    const files = fs
-      .readdirSync(dir)
-      .filter((file) => !file.startsWith("disconnect"))
-      .map((file) => file.replace(TS_PATTERN, ".js"));
+  #on_connection(socket: TypedSocket) {
+    const user = socket.data.user;
+    const peer = Peer.create({ user, socket });
 
-    await Promise.all(
-      files.map(async (file) => {
-        const { handler }: { handler: E } = await import(`./events/${file}`);
+    if (env.isDevelopment) consola.info(`${peer.user.display_name} connected.`);
 
-        if (!handler) throw new Error(`No handler found for ${file}.`);
+    socket.join(peer.user.id);
 
-        this.events.set(handler.on, handler);
-      })
-    );
+    for (const event of this.events.values()) {
+      socket.on(event.on, async (...args: unknown[]) => {
+        if (!this.#io) throw new Error("IO is not initialized.");
+
+        // Optional so the catch can still settle the ack when
+        // validate_args() itself throws.
+        let t: ReturnType<typeof validate_args> | undefined;
+
+        try {
+          t = validate_args(...args);
+
+          let event_payload = t.event_payload;
+
+          if (event.input && t.event_payload)
+            event_payload = await s.validate_async(
+              s.object(event.input(s)),
+              t.event_payload
+            );
+
+          await event.invoke({
+            io: this.#io,
+            socket,
+            payload: event_payload as EventPayload<ServerEvent>,
+            cb: t.cb as EventCb<ServerEvent>,
+            event: event.on,
+            peer
+          });
+        } catch (e) {
+          on_error({
+            error: e as Error,
+            peer,
+            socket,
+            event,
+            cb: t?.cb,
+            __request__: t?.__request__ ?? false,
+            request_id: t?.request_id
+          });
+        }
+      });
+    }
+
+    socket.on("disconnect", on_disconnect(peer));
+  }
+
+  async close() {
+    const io = this.#io;
+
+    this.#io = undefined;
+
+    if (!io) return;
+
+    await new Promise<void>((resolve) => io.close(() => resolve()));
   }
 }
 

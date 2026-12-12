@@ -13,11 +13,11 @@ interface Props {
 
 export const Layout = ({ children, title }: PropsWithChildren<Props>) => {
   const [opened, { toggle, close }] = useDisclosure(false);
-  const isMobile = useMediaQuery("(max-width: 768px)", true, {
+  const is_mobile = useMediaQuery("(max-width: 768px)", true, {
     getInitialValueInEffect: false
   });
-  const roomstate = useRoomStore((state) => state.state);
-  const inroom = roomstate === "connected";
+  const room_state = useRoomStore((state) => state.state);
+  const in_room = room_state === "connected";
 
   return (
     <>
@@ -28,7 +28,7 @@ export const Layout = ({ children, title }: PropsWithChildren<Props>) => {
       ) : null}
 
       <Group gap={0} style={{ height: "100vh", overflow: "hidden" }}>
-        {isMobile ? (
+        {is_mobile ? (
           <Drawer
             opened={opened}
             onClose={close}
@@ -65,7 +65,7 @@ export const Layout = ({ children, title }: PropsWithChildren<Props>) => {
             overflow: "hidden"
           }}
         >
-          {isMobile && (
+          {is_mobile && (
             <Box
               p="md"
               style={{
@@ -80,10 +80,10 @@ export const Layout = ({ children, title }: PropsWithChildren<Props>) => {
                   style={{
                     textDecoration: "none",
                     color: "inherit",
-                    pointerEvents: inroom ? "none" : undefined
+                    pointerEvents: in_room ? "none" : undefined
                   }}
-                  aria-disabled={inroom}
-                  tabIndex={inroom ? -1 : 0}
+                  aria-disabled={in_room}
+                  tabIndex={in_room ? -1 : 0}
                 >
                   <Group gap="xs">
                     <ThemeIcon variant="transparent">
@@ -103,7 +103,7 @@ export const Layout = ({ children, title }: PropsWithChildren<Props>) => {
               flex: 1,
               overflow: "auto",
               scrollbarGutter: "stable",
-              padding: isMobile
+              padding: is_mobile
                 ? "var(--mantine-spacing-md)"
                 : "var(--mantine-spacing-lg)"
             }}

@@ -1,6 +1,6 @@
 import { produce } from "immer";
 import type { Consumer } from "mediasoup-client/types";
-import { createstore } from "../utils/store";
+import { create_store } from "../utils/store";
 
 interface ConsumerStore {
   consumers: Record<
@@ -18,10 +18,10 @@ interface ConsumerStore {
   remove: (peer_id: string) => void;
   pause: (peer_id: string) => void;
   resume: (peer_id: string) => void;
-  setvolume: (peer_id: string, volume: number) => void;
+  set_volume: (peer_id: string, volume: number) => void;
 }
 
-export const useConsumerStore = createstore<ConsumerStore>(
+export const useConsumerStore = create_store<ConsumerStore>(
   "Consumer",
   (set) => ({
     consumers: {},
@@ -85,7 +85,7 @@ export const useConsumerStore = createstore<ConsumerStore>(
         };
       }),
 
-    setvolume: (peer_id, volume) =>
+    set_volume: (peer_id, volume) =>
       set((state) => {
         const c = state.consumers[peer_id];
 

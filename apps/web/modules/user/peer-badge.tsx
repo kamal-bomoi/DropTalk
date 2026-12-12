@@ -16,16 +16,16 @@ export const PeerBadge = ({
   me: boolean;
 }) => {
   const [opened, { open, close }] = useDisclosure(false);
-  const { consumers, setvolume } = useConsumerStore(
+  const { consumers, set_volume } = useConsumerStore(
     useShallow((state) => ({
       consumers: state.consumers,
-      setvolume: state.setvolume
+      set_volume: state.set_volume
     }))
   );
 
-  const paused = consumers[peer._id]?.paused;
-  const volume = consumers[peer._id]?.volume;
-  const consumer = consumers[peer._id]?.consumer;
+  const paused = consumers[peer.id]?.paused;
+  const volume = consumers[peer.id]?.volume;
+  const consumer = consumers[peer.id]?.consumer;
   const initial = peer.display_name.slice(0, 1).toUpperCase();
 
   const card = (
@@ -119,7 +119,7 @@ export const PeerBadge = ({
       >
         <Slider
           value={volume ?? 100}
-          onChange={(value) => setvolume(peer._id, value)}
+          onChange={(value) => set_volume(peer.id, value)}
           label={(v) => `${v}%`}
         />
       </Modal>

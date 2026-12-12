@@ -33,18 +33,18 @@ export const request = <T extends ServerEvent>({
   new Promise<SocketRequestResponse<T>>((resolve, reject) => {
     let settled = false;
     let timer: ReturnType<typeof setTimeout>;
-    let onerror: (error: EventError) => void;
+    let on_error: (error: EventError) => void;
     const request_id = window.crypto.randomUUID();
 
     const settle = (fn: () => void) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      socket.off("request error", onerror);
+      socket.off("request error", on_error);
       fn();
     };
 
-    onerror = (error) => {
+    on_error = (error) => {
       if (error.request_id && error.request_id !== request_id) return;
       if (!error.request_id && error.event && error.event !== event) return;
 
@@ -57,7 +57,7 @@ export const request = <T extends ServerEvent>({
       settle(() => reject(new Error("Request timed out.")));
     }, 15_000);
 
-    socket.on("request error", onerror);
+    socket.on("request error", on_error);
 
     socket.emit(
       event,

@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/style/useNamingConvention: Mantine components */
 import {
   type MantineThemeComponents,
   PasswordInput,

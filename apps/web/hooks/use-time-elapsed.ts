@@ -2,13 +2,13 @@ import { type Duration, intervalToDuration } from "date-fns";
 import { useEffect, useState } from "react";
 
 export const useTimeElapsed = (start: string) => {
-  const [duration, setduration] = useState<Duration>();
+  const [duration, set_duration] = useState<Duration>();
 
   useEffect(() => {
     const update = (start: string) => {
       if (!start) return;
 
-      setduration(
+      set_duration(
         intervalToDuration({
           start: new Date(start),
           end: new Date()

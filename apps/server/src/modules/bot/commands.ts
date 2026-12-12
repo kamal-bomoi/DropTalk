@@ -86,7 +86,7 @@ const whois: Command = {
       return `${BOT_USER.display_name} is the room bot.`;
 
     const matches = room
-      .findpeers()
+      .find_peers()
       .map((peer) => peer.user)
       .filter(
         (user) =>
@@ -142,7 +142,7 @@ for (const command of command_list) {
 
 function list_here(room: CommandContext["room"]): string {
   const names = room
-    .findpeers()
+    .find_peers()
     .map((peer) => peer.user)
     .filter((user) => !user.is_bot)
     .map((user) => user.display_name)

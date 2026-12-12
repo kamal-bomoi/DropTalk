@@ -1,6 +1,6 @@
 import type { ChatMessage } from "types";
 import { CHAT_MESSAGES_LIMIT } from "../utils/constants";
-import { createstore } from "../utils/store";
+import { create_store } from "../utils/store";
 
 interface ChatStore {
   messages: ChatMessage[];
@@ -8,7 +8,7 @@ interface ChatStore {
   reset: () => void;
 }
 
-export const useRoomChatStore = createstore<ChatStore>("RoomChat", (set) => ({
+export const useRoomChatStore = create_store<ChatStore>("RoomChat", (set) => ({
   messages: [],
   add: (message) =>
     set((state) => {

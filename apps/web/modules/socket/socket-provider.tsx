@@ -84,24 +84,24 @@ interface Props {
 }
 
 export const SocketProvider = ({ children }: Props) => {
-  const [socket, setsocket] = useState<TypedSocket | null>(null);
+  const [socket, set_socket] = useState<TypedSocket | null>(null);
   const user = useUserStore((state) => state.user);
-  const [state, setstate] = useState<SocketState>("idle");
+  const [state, set_state] = useState<SocketState>("idle");
   const called = useRef(false);
 
   const load = useCallback(() => {
-    setstate("connecting");
+    set_state("connecting");
 
     connect(user)
       .then((s) => {
-        setsocket(s);
-        setstate("connected");
+        set_socket(s);
+        set_state("connected");
       })
       .catch((e) => {
         const error = e as Error;
         console.error(error);
 
-        setstate("error");
+        set_state("error");
 
         toast.error("Failed to establish connection. Try reloading the page", {
           autoClose: false
@@ -121,8 +121,8 @@ export const SocketProvider = ({ children }: Props) => {
     if (!socket) return;
 
     const on_disconnect = () => {
-      setsocket(null);
-      setstate("disconnected");
+      set_socket(null);
+      set_state("disconnected");
       called.current = false;
     };
 

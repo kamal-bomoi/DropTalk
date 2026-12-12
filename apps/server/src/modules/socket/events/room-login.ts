@@ -31,14 +31,14 @@ const bucket = (peer: Peer, room_id: string) => {
   return { rooms, entry };
 };
 
-export const handler: CallbackEvent<"room login"> = {
+export const room_login: CallbackEvent<"room login"> = {
   on: "room login",
   input: (s) => ({
     room_id: s.string().max(64),
     password: s.string().min(1).max(128)
   }),
   invoke: async ({ payload, cb, peer }) => {
-    const room = Room.findbyidorfail(payload.room_id);
+    const room = Room.find_by_id_or_fail(payload.room_id);
 
     if (room.status === "unprotected") {
       grant_access(peer, room);
@@ -46,7 +46,7 @@ export const handler: CallbackEvent<"room login"> = {
       return cb({ ok: true });
     }
 
-    const { rooms, entry } = bucket(peer, room._id);
+    const { rooms, entry } = bucket(peer, room.id);
 
     if (entry.count >= MAX_ATTEMPTS)
       throw new RateLimitError(
@@ -55,10 +55,10 @@ export const handler: CallbackEvent<"room login"> = {
 
     entry.count++;
 
-    if (!(await room.verifypassword(payload.password)))
+    if (!(await room.verify_password(payload.password)))
       throw new BadRequestError("Incorrect password.");
 
-    rooms.delete(room._id);
+    rooms.delete(room.id);
     grant_access(peer, room);
 
     cb({ ok: true });

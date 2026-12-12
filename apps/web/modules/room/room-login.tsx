@@ -17,13 +17,13 @@ import { useSocket } from "../socket/socket-provider";
 
 interface Props {
   room: Room;
-  onok: (ok: boolean) => void;
+  on_ok: (ok: boolean) => void;
 }
 
-export const RoomLogin = ({ room, onok }: Props) => {
+export const RoomLogin = ({ room, on_ok }: Props) => {
   const { socket } = useSocket();
-  const [password, setpassword] = useState("");
-  const [oking, setoking] = useState(false);
+  const [password, set_password] = useState("");
+  const [oking, set_oking] = useState(false);
 
   return (
     <Layout>
@@ -66,18 +66,18 @@ export const RoomLogin = ({ room, onok }: Props) => {
               onSubmit={async (event) => {
                 event.preventDefault();
                 if (!socket) return toast.error("Web server is down");
-                setoking(true);
+                set_oking(true);
                 try {
                   const { ok } = await request({
                     socket,
                     event: "room login",
-                    payload: { room_id: room._id, password }
+                    payload: { room_id: room.id, password }
                   });
-                  onok(ok);
+                  on_ok(ok);
                 } catch (e) {
                   void e;
                 } finally {
-                  setoking(false);
+                  set_oking(false);
                 }
               }}
             >
@@ -90,7 +90,7 @@ export const RoomLogin = ({ room, onok }: Props) => {
                   autoComplete="current-password"
                   maxLength={128}
                   value={password}
-                  onChange={(e) => setpassword(e.currentTarget.value)}
+                  onChange={(e) => set_password(e.currentTarget.value)}
                   size="md"
                   radius="md"
                 />

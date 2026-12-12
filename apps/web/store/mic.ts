@@ -1,4 +1,4 @@
-import { createstore } from "../utils/store";
+import { create_store } from "../utils/store";
 
 const DEFAULT_MIC_ID_KEY = "default_mic_id";
 
@@ -6,20 +6,20 @@ interface MicStore {
   track: MediaStreamTrack | null;
   stream: MediaStream | null;
   id: string | null;
-  settrack: (track: MediaStreamTrack) => void;
-  setstream: (stream: MediaStream) => void;
-  setdefaultmicid: (id: string) => void;
+  set_track: (track: MediaStreamTrack) => void;
+  set_stream: (stream: MediaStream) => void;
+  set_default_mic_id: (id: string) => void;
   reset: () => void;
 }
 
-export const useMicStore = createstore<MicStore>("Mic", (set) => ({
+export const useMicStore = create_store<MicStore>("Mic", (set) => ({
   id: initial(),
   track: null,
   stream: null,
-  settrack: (track) => set({ track }),
-  setstream: (stream) => set({ stream }),
+  set_track: (track) => set({ track }),
+  set_stream: (stream) => set({ stream }),
 
-  setdefaultmicid: (id: string) => {
+  set_default_mic_id: (id: string) => {
     if (id === "-") {
       localStorage.removeItem(DEFAULT_MIC_ID_KEY);
 

@@ -3,7 +3,7 @@ import { grant_access } from "../../room/access.js";
 import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
-export const handler: CallbackEvent<"create room"> = {
+export const create_room: CallbackEvent<"create room"> = {
   on: "create room",
   input: (s) => ({
     name: s.string().min(3),
@@ -29,7 +29,7 @@ export const handler: CallbackEvent<"create room"> = {
       members_count: msr.members_count
     };
 
-    if (room.ispublic()) socket.broadcast.emit("create room", { room: r });
+    if (room.is_public()) socket.broadcast.emit("create room", { room: r });
 
     cb({
       room: r

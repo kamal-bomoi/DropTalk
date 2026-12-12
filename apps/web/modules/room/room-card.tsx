@@ -62,7 +62,7 @@ export const RoomCard = ({ room }: Props) => {
         variant="light"
         color="indigo"
         onClick={() => {
-          void router.push(`/app/rooms/${room._id}`);
+          void router.push(`/app/rooms/${room.id}`);
         }}
       >
         Join

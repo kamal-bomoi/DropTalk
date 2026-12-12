@@ -1,7 +1,7 @@
 import { NoProducerFoundError, NotInRoomError } from "../errors.js";
 import type { CallbackEvent } from "../types.js";
 
-export const handler: CallbackEvent<"close producer"> = {
+export const close_producer: CallbackEvent<"close producer"> = {
   on: "close producer",
   invoke: ({ peer, payload, cb }) => {
     if (!peer.active_room_id) throw new NotInRoomError();

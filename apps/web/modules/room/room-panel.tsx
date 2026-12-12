@@ -26,7 +26,7 @@ interface Props {
   room: Room;
   actions: {
     leave: () => Promise<void>;
-    togglemute: () => Promise<void>;
+    toggle_mute: () => Promise<void>;
   };
 }
 
@@ -36,16 +36,16 @@ export const RoomPanel = ({ room, actions }: Props) => {
   const clipboard = useClipboard({ timeout: 1500 });
   const elapsed = useRoomTimeElapsed();
   const [opened, { open, close }] = useDisclosure(false);
-  const { activespeakers, roomstate, setroomstore, warning } = useRoomStore(
+  const { active_speakers, room_state, set_room_store, warning } = useRoomStore(
     useShallow((state) => ({
-      roomstate: state.state,
+      room_state: state.state,
       warning: state.warn_message,
-      activespeakers: state.active_speakers,
-      setroomstore: state.set
+      active_speakers: state.active_speakers,
+      set_room_store: state.set
     }))
   );
 
-  const leaving = roomstate === "disconnecting";
+  const leaving = room_state === "disconnecting";
 
   useHotkeys([
     ["l", actions.leave],
@@ -72,7 +72,7 @@ export const RoomPanel = ({ room, actions }: Props) => {
         {!!warning && (
           <Notification
             color="yellow"
-            onClose={() => setroomstore({ warn_message: "" })}
+            onClose={() => set_room_store({ warn_message: "" })}
             style={{ borderRadius: 0 }}
           >
             {warning}
@@ -121,7 +121,7 @@ export const RoomPanel = ({ room, actions }: Props) => {
             wrap="wrap"
             gap="sm"
           >
-            <ToggleMuteButton toggle={actions.togglemute} />
+            <ToggleMuteButton toggle={actions.toggle_mute} />
             <Group gap="sm">
               <Button
                 radius="md"
@@ -175,14 +175,14 @@ export const RoomPanel = ({ room, actions }: Props) => {
             >
               <PeerBadge
                 peer={user}
-                speaker={Boolean(activespeakers[user._id])}
+                speaker={Boolean(active_speakers[user.id])}
                 me={true}
               />
               {Object.values(peers).map((peer) => (
                 <PeerBadge
-                  key={peer._id}
+                  key={peer.id}
                   peer={peer}
-                  speaker={Boolean(activespeakers[peer._id])}
+                  speaker={Boolean(active_speakers[peer.id])}
                   me={false}
                 />
               ))}

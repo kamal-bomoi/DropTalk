@@ -21,8 +21,8 @@ import {
 
 const AppEntryPage: PageComponent = () => {
   const router = useRouter();
-  const [name, setname] = useState(generate_display_name());
-  const [remember, setremember] = useState(false);
+  const [name, set_name] = useState(generate_display_name());
+  const [remember, set_remember] = useState(false);
   const load = useUserStore((state) => state.load);
 
   return (
@@ -85,7 +85,7 @@ const AppEntryPage: PageComponent = () => {
                   label={<Text component="span">Display name</Text>}
                   required
                   value={name}
-                  onChange={(e) => setname(e.currentTarget.value)}
+                  onChange={(e) => set_name(e.currentTarget.value)}
                   size="md"
                   radius="md"
                   autoFocus
@@ -96,7 +96,7 @@ const AppEntryPage: PageComponent = () => {
                   }
                   size="sm"
                   checked={remember}
-                  onChange={(e) => setremember(e.currentTarget.checked)}
+                  onChange={(e) => set_remember(e.currentTarget.checked)}
                 />
                 <Button
                   type="submit"

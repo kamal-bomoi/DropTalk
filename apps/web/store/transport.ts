@@ -1,34 +1,34 @@
 import type { Transport } from "mediasoup-client/types";
-import { createstore } from "../utils/store";
+import { create_store } from "../utils/store";
 
 interface TransportStore {
   send_transport: Transport | null;
   receive_transport: Transport | null;
-  setsendtransport: (transport: Transport) => void;
-  setreceivetransport: (transport: Transport) => void;
-  resetsendtransport: () => void;
-  resetreceivetransport: () => void;
+  set_send_transport: (transport: Transport) => void;
+  set_receive_transport: (transport: Transport) => void;
+  reset_send_transport: () => void;
+  reset_receive_transport: () => void;
   reset: () => void;
 }
 
-export const useTransportStore = createstore<TransportStore>(
+export const useTransportStore = create_store<TransportStore>(
   "Transport",
   (set) => ({
     send_transport: null,
     receive_transport: null,
 
-    setsendtransport: (transport) => set({ send_transport: transport }),
+    set_send_transport: (transport) => set({ send_transport: transport }),
 
-    setreceivetransport: (transport) => set({ receive_transport: transport }),
+    set_receive_transport: (transport) => set({ receive_transport: transport }),
 
-    resetsendtransport: () =>
+    reset_send_transport: () =>
       set((state) => {
         state.send_transport?.close();
 
         return { send_transport: null };
       }),
 
-    resetreceivetransport: () =>
+    reset_receive_transport: () =>
       set((state) => {
         state.receive_transport?.close();
 

@@ -15,10 +15,10 @@ import { useSocket } from "../socket/socket-provider";
 
 export const useRoom = (room: Room) => {
   const { socket } = useSocket();
-  const deviceref = useRef<Device | null>(null);
+  const device_ref = useRef<Device | null>(null);
   const router = useRouter();
-  const setroomstore = useRoomStore((state) => state.set);
-  const peerstore = usePeerStore(
+  const set_room_store = useRoomStore((state) => state.set);
+  const peer_store = usePeerStore(
     useShallow((state) => ({
       reset: state.reset,
       peers: state.peers,
@@ -26,11 +26,11 @@ export const useRoom = (room: Room) => {
     }))
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: setroomstore is stable
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set_room_store is stable
   const leave = useCallback(async () => {
     if (!socket) return;
 
-    setroomstore({ state: "disconnecting" });
+    set_room_store({ state: "disconnecting" });
 
     await request({
       socket,
@@ -45,57 +45,46 @@ export const useRoom = (room: Room) => {
   const join = useCallback(async () => {
     if (!socket) return;
 
-    setroomstore({ state: "connecting" });
+    set_room_store({ state: "connecting" });
 
-    const {
-      producer,
-      reset: resetproducer,
-      set: setproducerstore,
-      add: addproducer
-    } = useProducerStore.getState();
+    const producer_store = useProducerStore.getState();
 
-    const {
-      send_transport,
-      receive_transport,
-      resetsendtransport,
-      resetreceivetransport,
-      setsendtransport,
-      setreceivetransport
-    } = useTransportStore.getState();
+    const transport_store = useTransportStore.getState();
 
-    const { id: micid, setstream, settrack } = useMicStore.getState();
+    const mic_store = useMicStore.getState();
 
-    if (producer) resetproducer();
+    if (producer_store.producer) producer_store.reset();
 
-    if (send_transport) resetsendtransport();
+    if (transport_store.send_transport) transport_store.reset_send_transport();
 
-    if (receive_transport) resetreceivetransport();
+    if (transport_store.receive_transport)
+      transport_store.reset_receive_transport();
 
     try {
       const { rtp_capabilities } = await request({
         socket,
         event: "rtp capabilities",
         payload: {
-          room_id: room._id
+          room_id: room.id
         }
       });
 
-      if (!deviceref.current) {
+      if (!device_ref.current) {
         let handlername = await detectDeviceAsync();
 
         if (!handlername) handlername = "Chrome74";
 
-        deviceref.current = new Device({ handlerName: handlername });
+        device_ref.current = new Device({ handlerName: handlername });
       }
 
-      const device = deviceref.current;
+      const device = device_ref.current;
 
       if (!device.loaded)
         await device.load({ routerRtpCapabilities: rtp_capabilities });
 
       {
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: micid ? { deviceId: micid } : true
+          audio: mic_store.id ? { deviceId: mic_store.id } : true
         });
 
         const track = stream.getAudioTracks()[0]!;
@@ -109,12 +98,12 @@ export const useRoom = (room: Room) => {
         socket,
         event: "create transport",
         payload: {
-          room_id: room._id,
+          room_id: room.id,
           direction: "send"
         }
       });
 
-      const sendtransport = device.createSendTransport({
+      const send_transport = device.createSendTransport({
         id: sendtransportoptions.id,
         iceParameters: sendtransportoptions.ice_parameters,
         iceCandidates: sendtransportoptions.ice_candidates,
@@ -125,37 +114,37 @@ export const useRoom = (room: Room) => {
         iceServers: []
       });
 
-      sendtransport.on(
+      send_transport.on(
         "connect",
-        ({ dtlsParameters: dtls_parameters }, callback, errorback) => {
+        ({ dtlsParameters: dtls_parameters }, callback, error_back) => {
           request({
             socket,
             event: "connect transport",
             payload: {
-              room_id: room._id,
-              transport_id: sendtransport.id,
+              room_id: room.id,
+              transport_id: send_transport.id,
               dtls_parameters
             }
           })
             .then(callback)
-            .catch(errorback);
+            .catch(error_back);
         }
       );
 
-      sendtransport.on(
+      send_transport.on(
         "produce",
         async (
           { kind, rtpParameters: rtp_parameters, appData: app_data },
           callback,
-          errorback
+          error_back
         ) => {
           try {
             const { id } = await request({
               socket,
               event: "produce",
               payload: {
-                room_id: room._id,
-                transport_id: sendtransport.id,
+                room_id: room.id,
+                transport_id: send_transport.id,
                 kind,
                 rtp_parameters,
                 app_data: app_data as Record<string, string>
@@ -164,23 +153,23 @@ export const useRoom = (room: Room) => {
 
             callback({ id });
           } catch (e) {
-            errorback(e as Error);
+            error_back(e as Error);
           }
         }
       );
 
-      setsendtransport(sendtransport);
+      transport_store.set_send_transport(send_transport);
 
       const { transport_options: receivetransportoptions } = await request({
         socket,
         event: "create transport",
         payload: {
-          room_id: room._id,
+          room_id: room.id,
           direction: "receive"
         }
       });
 
-      const receivetransport = device.createRecvTransport({
+      const receive_transport = device.createRecvTransport({
         id: receivetransportoptions.id,
         iceParameters: receivetransportoptions.ice_parameters,
         iceCandidates: receivetransportoptions.ice_candidates,
@@ -191,22 +180,22 @@ export const useRoom = (room: Room) => {
         iceServers: []
       });
 
-      setreceivetransport(receivetransport);
+      transport_store.set_receive_transport(receive_transport);
 
-      receivetransport.on(
+      receive_transport.on(
         "connect",
-        ({ dtlsParameters: dtls_parameters }, callback, errorback) => {
+        ({ dtlsParameters: dtls_parameters }, callback, error_back) => {
           request({
             socket,
             event: "connect transport",
             payload: {
-              room_id: room._id,
-              transport_id: receivetransport.id,
+              room_id: room.id,
+              transport_id: receive_transport.id,
               dtls_parameters
             }
           })
             .then(callback)
-            .catch(errorback);
+            .catch(error_back);
         }
       );
 
@@ -214,15 +203,15 @@ export const useRoom = (room: Room) => {
         socket,
         event: "join",
         payload: {
-          room_id: room._id,
+          room_id: room.id,
           rtp_capabilities: device.rtpCapabilities
         }
       });
 
-      for (const peer of peers) peerstore.add(peer);
+      for (const peer of peers) peer_store.add(peer);
 
       if (!device.canProduce("audio")) {
-        setroomstore({
+        set_room_store({
           state: "connected",
           warn_message: "Cannot consume your audio due to some unknown error"
         });
@@ -233,15 +222,15 @@ export const useRoom = (room: Room) => {
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: micid ? { deviceId: micid } : true
+        audio: mic_store.id ? { deviceId: mic_store.id } : true
       });
 
       const track = stream.getAudioTracks()[0]!;
 
-      setstream(stream);
-      settrack(track);
+      mic_store.set_stream(stream);
+      mic_store.set_track(track);
 
-      const producer = await sendtransport.produce({
+      const producer = await send_transport.produce({
         track,
         codecOptions: {
           opusStereo: true,
@@ -250,7 +239,7 @@ export const useRoom = (room: Room) => {
       });
 
       producer.on("transportclose", () => {
-        setproducerstore({ producer: null, paused: false });
+        producer_store.set({ producer: null, paused: false });
       });
 
       producer.on("trackended", async () => {
@@ -261,9 +250,9 @@ export const useRoom = (room: Room) => {
         await router.replace("/app/rooms");
       });
 
-      addproducer(producer);
+      producer_store.add(producer);
 
-      setroomstore({ state: "connected" });
+      set_room_store({ state: "connected" });
     } catch (e) {
       const error = e as Error;
       console.error("[useRoom.join()] error", error);
@@ -275,30 +264,30 @@ export const useRoom = (room: Room) => {
         }
       });
     }
-  }, [socket, leave, room._id]);
+  }, [socket, leave, room.id]);
 
   const mute = useCallback(async () => {
     if (!socket) return;
 
-    const { producer, setpaused } = useProducerStore.getState();
+    const producer_store = useProducerStore.getState();
 
-    if (!producer) return;
+    if (!producer_store.producer) return;
 
-    producer.pause();
+    producer_store.producer.pause();
 
     try {
       await request({
         socket,
         event: "pause producer",
         payload: {
-          producer_id: producer.id
+          producer_id: producer_store.producer.id
         }
       });
 
-      setpaused(true);
+      producer_store.set_paused(true);
     } catch (e) {
       console.error("[useRoom.mute()] error", e);
-      producer.resume();
+      producer_store.producer.resume();
 
       toast.error("Failed to mute");
     }
@@ -307,25 +296,25 @@ export const useRoom = (room: Room) => {
   const unmute = useCallback(async () => {
     if (!socket) return;
 
-    const { producer, setpaused } = useProducerStore.getState();
+    const producer_store = useProducerStore.getState();
 
-    if (!producer) return;
+    if (!producer_store.producer) return;
 
-    producer.resume();
+    producer_store.producer.resume();
 
     try {
       await request({
         socket,
         event: "resume producer",
         payload: {
-          producer_id: producer.id
+          producer_id: producer_store.producer.id
         }
       });
 
-      setpaused(false);
+      producer_store.set_paused(false);
     } catch (e) {
       console.error("[useRoom.unmute()] error", e);
-      producer.pause();
+      producer_store.producer.pause();
 
       toast.error("Failed to unmute");
     }
@@ -334,24 +323,24 @@ export const useRoom = (room: Room) => {
   const disable = useCallback(async () => {
     if (!socket) return;
 
-    const { producer, remove } = useProducerStore.getState();
+    const producer_store = useProducerStore.getState();
 
-    if (!producer) return;
+    if (!producer_store.producer) return;
 
-    producer.close();
+    producer_store.producer.close();
 
     await request({
       socket,
       event: "close producer",
       payload: {
-        producer_id: producer.id
+        producer_id: producer_store.producer.id
       }
     });
 
-    remove();
+    producer_store.remove();
   }, [socket]);
 
-  const togglemute = useCallback(async () => {
+  const toggle_mute = useCallback(async () => {
     const { producer } = useProducerStore.getState();
 
     if (!producer) return;
@@ -366,6 +355,6 @@ export const useRoom = (room: Room) => {
     mute,
     unmute,
     disable,
-    togglemute
+    toggle_mute
   };
 };

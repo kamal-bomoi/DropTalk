@@ -25,17 +25,17 @@ export const ChatMessageCard = ({ message }: Props) => {
   const color_scheme = useComputedColorScheme("light");
   const reply_to = useRoomChatCompose((state) => state.reply_to);
   const creator_present = usePeerStore((state) =>
-    Boolean(state.peers[message.creator._id])
+    Boolean(state.peers[message.creator.id])
   );
   const mentions = message.mentions ?? [];
   const mentioned = Boolean(
-    user && mentions.some((mention) => mention._id === user._id)
+    user && mentions.some((mention) => mention.id === user.id)
   );
   const whisper_to = message.whisper_to ?? [];
   const whisper = whisper_to.length > 0;
-  const whispered_by_me = Boolean(user && message.creator._id === user._id);
+  const whispered_by_me = Boolean(user && message.creator.id === user.id);
   const whispered_to_me = Boolean(
-    user && whisper_to.some((recipient) => recipient._id === user._id)
+    user && whisper_to.some((recipient) => recipient.id === user.id)
   );
   const whisper_names = whisper_to
     .map((recipient) => recipient.display_name)
@@ -82,7 +82,7 @@ export const ChatMessageCard = ({ message }: Props) => {
           c={
             message.creator.is_bot
               ? "grape"
-              : chatcolor(message.creator._id, color_scheme)
+              : chatcolor(message.creator.id, color_scheme)
           }
           style={{
             display: "inline",
@@ -112,7 +112,7 @@ export const ChatMessageCard = ({ message }: Props) => {
             <Badge
               component="button"
               type="button"
-              onClick={() => reply_to(message.creator._id)}
+              onClick={() => reply_to(message.creator.id)}
               aria-label={`Reply privately to ${message.creator.display_name}`}
               size="xs"
               variant="light"
@@ -145,7 +145,7 @@ export const ChatMessageCard = ({ message }: Props) => {
         <span style={{ color: "inherit" }}>: </span>
         <TextHyperlink
           mentions={mentions}
-          me_id={user?._id}
+          me_id={user?.id}
           style={{ display: "inline", lineHeight: 1.45 }}
         >
           {message.content}
@@ -155,12 +155,12 @@ export const ChatMessageCard = ({ message }: Props) => {
   );
 };
 
-function chatcolor(str: string, colorScheme: "light" | "dark"): string {
+function chatcolor(str: string, color_scheme: "light" | "dark"): string {
   let sum = 0;
 
   for (let x = 0; x < str.length; x++) sum += x * str.charCodeAt(x);
 
-  const palette = colorScheme === "light" ? light_colors : dark_colors;
+  const palette = color_scheme === "light" ? light_colors : dark_colors;
   return palette[sum % palette.length]!;
 }
 

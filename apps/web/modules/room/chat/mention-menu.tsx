@@ -28,7 +28,7 @@ export const MentionMenu = ({ users, active, onselect }: Props) => (
   >
     {users.map((user, index) => (
       <UnstyledButton
-        key={user._id}
+        key={user.id}
         id={`chat-mention-option-${index}`}
         role="option"
         aria-selected={index === active}

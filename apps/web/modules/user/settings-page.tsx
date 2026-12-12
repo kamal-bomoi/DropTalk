@@ -25,21 +25,22 @@ export const SettingsPage: PageComponent = () => {
   const { update, user } = useUserStore(
     useShallow((state) => ({ user: state.user!, update: state.update }))
   );
-  const [name, setname] = useState(user.display_name);
+  const [name, set_name] = useState(user.display_name);
   const { socket } = useSocket();
-  const { autojoin, notifyonjoin, setsettings, timestamp } = useSettingsStore(
-    useShallow((state) => ({
-      autojoin: state.auto_join_room,
-      notifyonjoin: state.notify_on_join,
-      timestamp: state.message_timestamp,
-      setsettings: state.set
-    }))
-  );
-  const [remember, setremember] = useState(
+  const { auto_join, notify_on_join, set_settings, timestamp } =
+    useSettingsStore(
+      useShallow((state) => ({
+        auto_join: state.auto_join_room,
+        notify_on_join: state.notify_on_join,
+        timestamp: state.message_timestamp,
+        set_settings: state.set
+      }))
+    );
+  const [remember, set_remember] = useState(
     localStorage.getItem(REMEMBER_ME_KEY) === "true"
   );
 
-  const onsubmit = async () => {
+  const on_submit = async () => {
     const new_display_name = name.trim();
 
     if (!socket) return toast.error("Web server is down");
@@ -81,7 +82,7 @@ export const SettingsPage: PageComponent = () => {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                onsubmit();
+                on_submit();
               }}
             >
               <Stack gap="md">
@@ -90,7 +91,7 @@ export const SettingsPage: PageComponent = () => {
                   placeholder="Your name"
                   required
                   value={name}
-                  onChange={(e) => setname(e.currentTarget.value)}
+                  onChange={(e) => set_name(e.currentTarget.value)}
                   radius="md"
                   size="sm"
                 />
@@ -100,7 +101,7 @@ export const SettingsPage: PageComponent = () => {
                   }
                   size="sm"
                   checked={remember}
-                  onChange={(e) => setremember(e.currentTarget.checked)}
+                  onChange={(e) => set_remember(e.currentTarget.checked)}
                 />
                 <Button type="submit" size="sm" radius="md">
                   Save changes
@@ -129,9 +130,9 @@ export const SettingsPage: PageComponent = () => {
                   </Text>
                 }
                 size="sm"
-                checked={autojoin}
+                checked={auto_join}
                 onChange={(e) =>
-                  setsettings({ auto_join_room: e.currentTarget.checked })
+                  set_settings({ auto_join_room: e.currentTarget.checked })
                 }
               />
               <Switch
@@ -141,9 +142,9 @@ export const SettingsPage: PageComponent = () => {
                   </Text>
                 }
                 size="sm"
-                checked={notifyonjoin}
+                checked={notify_on_join}
                 onChange={(e) =>
-                  setsettings({ notify_on_join: e.currentTarget.checked })
+                  set_settings({ notify_on_join: e.currentTarget.checked })
                 }
               />
               <Switch
@@ -153,7 +154,7 @@ export const SettingsPage: PageComponent = () => {
                 size="sm"
                 checked={timestamp}
                 onChange={(e) =>
-                  setsettings({ message_timestamp: e.currentTarget.checked })
+                  set_settings({ message_timestamp: e.currentTarget.checked })
                 }
               />
             </Stack>

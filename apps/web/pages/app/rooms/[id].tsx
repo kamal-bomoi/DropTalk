@@ -1,9 +1,10 @@
 import { api } from "../../../lib/api";
-import { ssquery } from "../../../utils/ss-query";
+import { ss_query } from "../../../utils/ss-query";
 
 export { RoomPage as default } from "../../../modules/room/room-page";
 
-export const getServerSideProps = ssquery(async ({ params }) => {
+// biome-ignore lint/style/useNamingConvention: Nextjs specific
+export const getServerSideProps = ss_query(async ({ params }) => {
   const id = typeof params?.id === "string" ? params.id : "";
 
   return {

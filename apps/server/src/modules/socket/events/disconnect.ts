@@ -4,7 +4,7 @@ import { logger } from "../../../lib/logger.js";
 import { Peer } from "../../mediasoup/peer.js";
 import { MediasoupRoom } from "../../mediasoup/room.js";
 
-export const ondisconnect = (peer: Peer) => async (reason: string) => {
+export const on_disconnect = (peer: Peer) => async (reason: string) => {
   if (env.isDevelopment)
     consola.info(`${peer.user.display_name} disconnected. Reason: ${reason}.`);
 
@@ -13,7 +13,7 @@ export const ondisconnect = (peer: Peer) => async (reason: string) => {
 
     const rid = peer.active_room_id;
 
-    const room = MediasoupRoom.findbyid(rid);
+    const room = MediasoupRoom.find_by_id(rid);
 
     room.leave(peer);
   } catch (e) {

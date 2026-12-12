@@ -1,7 +1,7 @@
 import type { AxiosError } from "axios";
 import type { ApiError, ErrorStatus } from "types";
 
-export const parseapierror = (
+export const parse_api_error = (
   error: AxiosError<ApiError>
 ): {
   errors: ApiError["errors"];

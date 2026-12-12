@@ -1,4 +1,4 @@
-import { createstore } from "../utils/store";
+import { create_store } from "../utils/store";
 
 interface RoomChatComposeStore {
   whisper: boolean;
@@ -11,7 +11,7 @@ interface RoomChatComposeStore {
   reset: () => void;
 }
 
-export const useRoomChatCompose = createstore<RoomChatComposeStore>(
+export const useRoomChatCompose = create_store<RoomChatComposeStore>(
   "RoomChatCompose",
   (set) => ({
     whisper: false,

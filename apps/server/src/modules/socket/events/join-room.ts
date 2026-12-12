@@ -3,7 +3,7 @@ import { require_access } from "../../room/access.js";
 import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
-export const handler: CallbackEvent<"join"> = {
+export const join_room: CallbackEvent<"join"> = {
   on: "join",
   input: (s) => ({
     room_id: s.string().max(64),
@@ -17,13 +17,13 @@ export const handler: CallbackEvent<"join"> = {
           : "You are in another room."
       );
 
-    const doc = Room.findbyidorfail(payload.room_id);
+    const doc = Room.find_by_id_or_fail(payload.room_id);
 
     require_access(peer, doc);
 
-    const room = MediasoupRoom.findbyid(payload.room_id);
+    const room = MediasoupRoom.find_by_id(payload.room_id);
 
-    if (room.has(peer.user._id))
+    if (room.has(peer.user.id))
       throw new Error("You are already in this room.");
 
     peer.rtp_capabilities = payload.rtp_capabilities;
@@ -32,11 +32,11 @@ export const handler: CallbackEvent<"join"> = {
     socket.join(room.id);
     peer.active_room_id = room.id;
 
-    const peers = room.findpeers({ except: peer.user._id });
+    const peers = room.find_peers({ except: peer.user.id });
 
     for (const otherpeer of peers)
       for (const producer of otherpeer.producers.values())
-        await room.createconsumer({
+        await room.create_consumer({
           consumer_peer: peer,
           producer_peer: otherpeer,
           producer

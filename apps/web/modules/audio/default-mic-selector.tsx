@@ -6,14 +6,14 @@ import { useMicStore } from "../../store/mic";
 import { sleep } from "../../utils/sleep";
 
 export const DefaultMicSelector = () => {
-  const [mics, setmics] = useState<{ id: string; label: string }[]>([]);
-  const [enumerating, setenumerating] = useState(true);
+  const [mics, set_mics] = useState<{ id: string; label: string }[]>([]);
+  const [enumerating, set_enumerating] = useState(true);
   const [needs_permission, set_needs_permission] = useState(false);
   const [refreshing, set_refreshing] = useState(false);
-  const { micid, setdefaultmic } = useMicStore(
+  const { mic_id, set_default_mic_id } = useMicStore(
     useShallow((state) => ({
-      micid: state.id,
-      setdefaultmic: state.setdefaultmicid
+      mic_id: state.id,
+      set_default_mic_id: state.set_default_mic_id
     }))
   );
 
@@ -25,7 +25,7 @@ export const DefaultMicSelector = () => {
       // Empty labels on every input = permission not granted yet
       set_needs_permission(inputs.length > 0 && inputs.every((d) => !d.label));
 
-      setmics(
+      set_mics(
         inputs
           .filter((d) => d.deviceId)
           .map((d, i) => ({
@@ -38,7 +38,7 @@ export const DefaultMicSelector = () => {
         e instanceof Error ? e.message : "Failed to retrieve devices."
       );
     } finally {
-      setenumerating(false);
+      set_enumerating(false);
     }
   }, []);
 
@@ -66,7 +66,7 @@ export const DefaultMicSelector = () => {
 
   // Stored id may point to an unplugged device; avoid a blank Select
   const selected =
-    micid === "-" || mics.some((m) => m.id === micid) ? micid : null;
+    mic_id === "-" || mics.some((m) => m.id === mic_id) ? mic_id : null;
 
   const refresh = async () => {
     set_refreshing(true);
@@ -128,7 +128,7 @@ export const DefaultMicSelector = () => {
         value={selected}
         onChange={(value) => {
           if (!value) return;
-          setdefaultmic(value);
+          set_default_mic_id(value);
           toast.success("Saved");
         }}
       />

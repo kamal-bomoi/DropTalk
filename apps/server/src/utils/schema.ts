@@ -35,7 +35,7 @@ const array = () => joi.array().required();
 const validate = <T>(schema: Schema<T>, value: Anything) =>
   schema.validate(value, options);
 
-const validateasync = <T>(schema: Schema<T>, value: Anything) =>
+const validate_async = <T>(schema: Schema<T>, value: Anything) =>
   schema.validateAsync(value, options);
 
 export const s = {
@@ -48,5 +48,5 @@ export const s = {
   anyobject,
   array,
   validate,
-  validateasync
+  validate_async
 } as const;

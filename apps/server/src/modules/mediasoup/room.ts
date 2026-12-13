@@ -104,8 +104,11 @@ export class MediasoupRoom {
   }
 
   join(peer: Peer): void {
-    if (this.peers.has(peer.user.id))
-      throw new Error("You have already joined this room");
+    const existing = this.peers.get(peer.user.id);
+
+    // A reconnect can arrive before the previous socket's cleanup has run.
+    // The newest connection wins; release the stale peer's media resources.
+    if (existing && existing !== peer) existing.reset();
 
     if (!this.members_count) this.in_session_at = new Date();
 
@@ -244,12 +247,16 @@ export class MediasoupRoom {
   }
 
   leave(peer: Peer): void {
-    if (
-      !peer.active_room_id ||
-      !this.peers.has(peer.user.id) ||
-      peer.active_room_id !== this.id
-    )
+    if (!peer.active_room_id || peer.active_room_id !== this.id) return;
+
+    const current = this.peers.get(peer.user.id);
+
+    // A newer connection has taken over this identity. Free this peer's own
+    // resources but leave the room membership to the current peer.
+    if (current !== peer) {
+      peer.reset();
       return;
+    }
 
     peer.reset();
     this.peers.delete(peer.user.id);

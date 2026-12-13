@@ -30,7 +30,15 @@ export class Peer {
     this.verified_rooms = new Set();
   }
 
-  static create(t: { user: User; socket: TypedSocket }) {
+  static register(t: { user: User; socket: TypedSocket }): Peer {
+    const previous = this.PEERS.get(t.user.id);
+
+    // The newest connection always wins. Disconnecting the previous socket
+    // triggers its normal cleanup; `remove` below is identity-safe, so a late
+    // cleanup can never evict the peer that replaced it.
+    if (previous && previous.socket !== t.socket)
+      previous.socket.disconnect(true);
+
     const peer = new Peer(t);
 
     this.PEERS.set(peer.user.id, peer);
@@ -38,7 +46,13 @@ export class Peer {
     return peer;
   }
 
+  static find_by_id(id: string): Peer | undefined {
+    return this.PEERS.get(id);
+  }
+
   static remove(peer: Peer): boolean {
+    if (this.PEERS.get(peer.user.id) !== peer) return false;
+
     return this.PEERS.delete(peer.user.id);
   }
 

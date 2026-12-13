@@ -30,9 +30,6 @@ export const join_room: CallbackEvent<"join"> = {
 
     const room = MediasoupRoom.find_by_id(payload.room_id);
 
-    if (room.has(peer.user.id))
-      throw new Error("You are already in this room.");
-
     peer.rtp_capabilities = payload.rtp_capabilities;
     room.join(peer);
 

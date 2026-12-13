@@ -4,6 +4,7 @@ import { Server as SocketServer } from "socket.io";
 import { env } from "../../lib/env.js";
 import { parse } from "../../utils/schema.js";
 import { Peer } from "../mediasoup/peer.js";
+import { authenticate } from "./authenticate.js";
 import { on_disconnect } from "./events/disconnect.js";
 import { handlers } from "./events/index.js";
 import type {
@@ -14,7 +15,7 @@ import type {
   TypedIO,
   TypedSocket
 } from "./types.js";
-import { authenticate, on_error } from "./utils.js";
+import { on_error } from "./utils.js";
 import { validate_args } from "./validate-args.js";
 
 class SocketIO {
@@ -55,11 +56,9 @@ class SocketIO {
 
   #on_connection(socket: TypedSocket) {
     const user = socket.data.user;
-    const peer = Peer.create({ user, socket });
+    const peer = Peer.register({ user, socket });
 
     if (env.isDevelopment) consola.info(`${peer.user.display_name} connected.`);
-
-    socket.join(peer.user.id);
 
     for (const event of this.events.values()) {
       socket.on(event.on, async (...args: unknown[]) => {

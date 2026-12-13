@@ -1,4 +1,5 @@
 import { toast } from "react-toastify";
+import { DISPLAY_NAME_MAX_LENGTH } from "./constants";
 
 const adjectives = [
   "Other",
@@ -183,9 +184,22 @@ export const generate_display_name = (): string => {
 
 const pattern = /^[A-Za-z0-9 ]+$/;
 
+export const is_valid_display_name = (display_name: string): boolean =>
+  display_name.length >= 3 &&
+  display_name.length <= DISPLAY_NAME_MAX_LENGTH &&
+  pattern.test(display_name);
+
 export const validate_display_name = (display_name: string): boolean => {
   if (display_name.length < 3) {
     toast.error(`Display name must be at least 3 characters`);
+
+    return false;
+  }
+
+  if (display_name.length > DISPLAY_NAME_MAX_LENGTH) {
+    toast.error(
+      `Display name must be at most ${DISPLAY_NAME_MAX_LENGTH} characters`
+    );
 
     return false;
   }

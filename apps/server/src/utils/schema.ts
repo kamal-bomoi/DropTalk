@@ -6,17 +6,48 @@ import {
   type GenericSchema,
   getDotPath,
   literal,
+  maxLength,
+  minLength,
   nonEmpty,
   optional,
   pipe,
+  regex,
   safeParse,
   strictObject,
   string,
   trim
 } from "valibot";
+import {
+  DISPLAY_NAME_MAX_LENGTH,
+  DISPLAY_NAME_MIN_LENGTH,
+  USER_ID_MAX_LENGTH
+} from "./constants.js";
+
+const DISPLAY_NAME_PATTERN = /^[A-Za-z0-9 ]+$/;
+const USER_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 export function RequiredText(message = "This field is required.") {
   return pipe(string(), trim(), nonEmpty(message));
+}
+
+export function DisplayName(message = "Display name is required.") {
+  return pipe(
+    string(),
+    trim(),
+    nonEmpty(message),
+    minLength(
+      DISPLAY_NAME_MIN_LENGTH,
+      `Display name must be at least ${DISPLAY_NAME_MIN_LENGTH} characters.`
+    ),
+    maxLength(
+      DISPLAY_NAME_MAX_LENGTH,
+      `Display name must be at most ${DISPLAY_NAME_MAX_LENGTH} characters.`
+    ),
+    regex(
+      DISPLAY_NAME_PATTERN,
+      "Display name may only contain letters, numbers and spaces."
+    )
+  );
 }
 
 export function AnyObjectSchema<T extends object = AnyObject>(
@@ -26,8 +57,15 @@ export function AnyObjectSchema<T extends object = AnyObject>(
 }
 
 export const UserSchema = strictObject({
-  id: RequiredText("User id is required."),
-  display_name: RequiredText("Display name is required.")
+  id: pipe(
+    RequiredText("User id is required."),
+    maxLength(
+      USER_ID_MAX_LENGTH,
+      `User id must be at most ${USER_ID_MAX_LENGTH} characters.`
+    ),
+    regex(USER_ID_PATTERN, "User id contains invalid characters.")
+  ),
+  display_name: DisplayName()
 });
 
 export const RequestEnvelopeSchema = strictObject({

@@ -16,11 +16,7 @@ import { useUserStore } from "../../store/user";
 import type { TypedSocket } from "./types";
 
 type SocketState =
-  | "idle"
-  | "connected"
-  | "error"
-  | "disconnected"
-  | "connecting";
+  "idle" | "connected" | "error" | "disconnected" | "connecting";
 
 type Context = {
   socket: TypedSocket | null;
@@ -45,7 +41,7 @@ const connect = (me: User | null): Promise<TypedSocket> =>
         reconnectionAttempts: 5,
         transports: ["websocket", "polling"],
         withCredentials: true,
-        query: {
+        auth: {
           "@me": JSON.stringify(me)
         }
       }
@@ -116,6 +112,10 @@ export const SocketProvider = ({ children }: Props) => {
       load();
     }
   }, [user, socket, load]);
+
+  useEffect(() => {
+    if (socket && user) socket.auth = { "@me": JSON.stringify(user) };
+  }, [socket, user]);
 
   useEffect(() => {
     if (!socket) return;

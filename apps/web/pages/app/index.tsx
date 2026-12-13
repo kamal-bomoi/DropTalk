@@ -14,6 +14,7 @@ import { useState } from "react";
 import { Layout } from "../../components/layout";
 import { useUserStore } from "../../store/user";
 import type { PageComponent } from "../../types";
+import { DISPLAY_NAME_MAX_LENGTH } from "../../utils/constants";
 import {
   generate_display_name,
   validate_display_name
@@ -89,6 +90,7 @@ const AppEntryPage: PageComponent = () => {
                   size="md"
                   radius="md"
                   autoFocus
+                  maxLength={DISPLAY_NAME_MAX_LENGTH}
                 />
                 <Checkbox
                   label={

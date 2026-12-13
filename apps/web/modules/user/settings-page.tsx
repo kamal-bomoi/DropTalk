@@ -16,6 +16,7 @@ import { useShallow } from "../../hooks/use-shallow";
 import { useSettingsStore } from "../../store/settings";
 import { REMEMBER_ME_KEY, useUserStore } from "../../store/user";
 import type { PageComponent } from "../../types";
+import { DISPLAY_NAME_MAX_LENGTH } from "../../utils/constants";
 import { validate_display_name } from "../../utils/display-name";
 import { request } from "../../utils/request";
 import { DefaultMicSelector } from "../audio/default-mic-selector";
@@ -94,6 +95,7 @@ export const SettingsPage: PageComponent = () => {
                   onChange={(e) => set_name(e.currentTarget.value)}
                   radius="md"
                   size="sm"
+                  maxLength={DISPLAY_NAME_MAX_LENGTH}
                 />
                 <Checkbox
                   label={

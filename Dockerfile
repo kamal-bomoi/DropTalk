@@ -1,11 +1,17 @@
-FROM node:22-slim AS builder
+FROM node:26-trixie-slim AS base
+
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+
+RUN npm install -g corepack@0.37.0 && corepack enable
+
+FROM base AS builder
 
 WORKDIR /app
-RUN corepack enable
 COPY . .
-RUN yarn dlx turbo prune --scope=server --docker
+RUN yarn dlx turbo@2.11.14 prune --scope=server --docker
 
-FROM node:22-slim AS installer
+FROM base AS installer
+
 WORKDIR /app
 
 ENV MEDIASOUP_SKIP_WORKER_PREBUILT_DOWNLOAD="true"
@@ -13,26 +19,32 @@ ENV MEDIASOUP_SKIP_WORKER_PREBUILT_DOWNLOAD="true"
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         python3 \
-        python3-pip
-
-RUN corepack enable
+        python3-pip \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/out/json/ .
 COPY --from=builder /app/out/yarn.lock ./yarn.lock
 RUN yarn install --frozen-lockfile
 
 COPY --from=builder /app/out/full/ .
-COPY turbo.json turbo.json
-
+COPY --from=builder /app/turbo.json ./turbo.json
 RUN yarn server:build
 
-FROM node:22-slim AS runner
+RUN yarn workspaces focus --production --all
+
+FROM node:26-trixie-slim AS runner
+
 WORKDIR /app
 
-# RUN corepack enable
+ENV NODE_ENV=production
 
-COPY --from=installer /app/apps/server/package.json .
-COPY --from=installer /app/apps/server/dist ./dist
-COPY --from=installer /app/node_modules ./node_modules
+COPY --from=installer --chown=node:node /app/apps/server/package.json ./package.json
+COPY --from=installer --chown=node:node /app/apps/server/dist ./dist
+COPY --from=installer --chown=node:node /app/node_modules ./node_modules
+
+USER node
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=25s --retries=3 \
+    CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 2300) + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
 CMD ["node", "--import", "./dist/instrument.js", "./dist/index.js"]

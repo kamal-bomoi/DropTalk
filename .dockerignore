@@ -1,19 +1,33 @@
+# dependencies and build output
 **/node_modules
 **/dist
 **/dev
+**/.turbo
+**/.next
+**/coverage
+
+# secrets and local config
 **/.env
 **/.env.*
+**/*.pem
+
+# editor and OS noise
 **/.idea
-**/.turbo
 **/.vscode
-**/.next
-**/*.config.*
+**/.DS_Store
+**/Thumbs.db
+**/*.log
+
+# tooling, docs and files the image never runs
+**/vitest.config.*
+**/next.config.*
+biome.json
 apps/server/.madgerc
 ignore.*
 run.sh
-__.github__
+.github
 .git
 .gitignore
 .yarn
-*.pem
-biome.json
+Dockerfile
+.dockerignore

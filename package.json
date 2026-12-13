@@ -27,7 +27,11 @@
     "turbo": "^2.11.14"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24.0.0"
+  },
+  "resolutions": {
+    "cross-spawn@^7.0.6": "^7.1.2",
+    "tar@^7.5.4": "^7.5.24"
   },
   "packageManager": "yarn@4.18.0"
 }

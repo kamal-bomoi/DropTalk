@@ -72,11 +72,11 @@ const AppEntryPage: PageComponent = () => {
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                const displayname = name.trim();
+                const display_name = name.trim();
 
-                if (!validate_display_name(displayname)) return;
+                if (!validate_display_name(display_name)) return;
 
-                load(displayname, remember);
+                load(display_name, remember);
                 router.push("/app/rooms");
               }}
             >

@@ -54,7 +54,7 @@ function listen(server: Server): Promise<Server> {
     server.once("error", reject);
 
     server.listen(env.PORT, () => {
-      logger.info({ message: `App on http://localhost:${env.PORT}` });
+      logger.info({ message: `Server on http://localhost:${env.PORT}` });
 
       resolve(server);
     });

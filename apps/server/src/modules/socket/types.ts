@@ -90,8 +90,7 @@ export interface CallbackEventParams<T extends ServerEvent>
 }
 
 export type InvokeParams<T extends ServerEvent> =
-  | EventParams<T>
-  | CallbackEventParams<T>;
+  EventParams<T> | CallbackEventParams<T>;
 
 interface EventParams<T extends ServerEvent> extends BaseParams<T> {}
 

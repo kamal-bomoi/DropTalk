@@ -21,9 +21,9 @@
     "types:lint": "biome check packages/types --write"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "kill-port": "^2.0.1",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "turbo": "^2.11.14"
   },
   "engines": {

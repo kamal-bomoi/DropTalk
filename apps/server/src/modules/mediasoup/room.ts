@@ -138,30 +138,30 @@ export class MediasoupRoom {
   }
 
   async create_consumer({
-    consumer_peer: consumerpeer,
-    producer_peer: producerpeer,
+    consumer_peer,
+    producer_peer,
     producer
   }: {
     consumer_peer: Peer;
     producer_peer: Peer;
     producer: Producer;
   }): Promise<void> {
-    if (!consumerpeer.rtp_capabilities) return;
+    if (!consumer_peer.rtp_capabilities) return;
 
     if (
       !this.router.canConsume({
         producerId: producer.id,
-        rtpCapabilities: consumerpeer.rtp_capabilities
+        rtpCapabilities: consumer_peer.rtp_capabilities
       })
     ) {
       logger.debug({
-        message: `[create_consumer] ${consumerpeer.user.display_name} cannot consume rtp capabilities in room ${this.id}`
+        message: `[create_consumer] ${consumer_peer.user.display_name} cannot consume rtp capabilities in room ${this.id}`
       });
 
       return;
     }
 
-    const transports = Array.from(consumerpeer.transports.values());
+    const transports = Array.from(consumer_peer.transports.values());
     const transport = transports.find((t) => t.appData.direction === "receive");
 
     if (!transport) return;
@@ -171,7 +171,7 @@ export class MediasoupRoom {
     try {
       consumer = await transport.consume({
         producerId: producer.id,
-        rtpCapabilities: consumerpeer.rtp_capabilities,
+        rtpCapabilities: consumer_peer.rtp_capabilities,
         paused: true,
         enableRtx: true,
         ignoreDtx: true
@@ -180,59 +180,59 @@ export class MediasoupRoom {
       const reason = e instanceof Error ? e.message : String(e);
 
       logger.debug({
-        message: `[create_consumer] ${consumerpeer.user.display_name} failed to consume in room ${this.id}. reason: ${reason}`
+        message: `[create_consumer] ${consumer_peer.user.display_name} failed to consume in room ${this.id}. reason: ${reason}`
       });
 
       return;
     }
 
-    consumerpeer.consumers.set(consumer.id, consumer);
+    consumer_peer.consumers.set(consumer.id, consumer);
 
     consumer.on("transportclose", () => {
-      consumerpeer.consumers.delete(consumer.id);
+      consumer_peer.consumers.delete(consumer.id);
     });
 
     consumer.on("producerclose", () => {
-      consumerpeer.consumers.delete(consumer.id);
-      consumerpeer.notify("consumer closed", [
+      consumer_peer.consumers.delete(consumer.id);
+      consumer_peer.notify("consumer closed", [
         {
           consumer_id: consumer.id,
-          peer_id: producerpeer.user.id
+          peer_id: producer_peer.user.id
         }
       ]);
     });
 
     consumer.on("producerpause", () => {
-      consumerpeer.notify("consumer paused", [
+      consumer_peer.notify("consumer paused", [
         {
           consumer_id: consumer.id,
-          peer_id: producerpeer.user.id
+          peer_id: producer_peer.user.id
         }
       ]);
     });
 
     consumer.on("producerresume", () => {
-      consumerpeer.notify("consumer resumed", [
+      consumer_peer.notify("consumer resumed", [
         {
           consumer_id: consumer.id,
-          peer_id: producerpeer.user.id
+          peer_id: producer_peer.user.id
         }
       ]);
     });
 
     consumer.on("score", (score) => {
-      consumerpeer.notify("consumer score", [
+      consumer_peer.notify("consumer score", [
         {
           consumer_id: consumer.id,
-          peer_id: producerpeer.user.id,
+          peer_id: producer_peer.user.id,
           score
         }
       ]);
     });
 
-    consumerpeer.notify("new consumer", [
+    consumer_peer.notify("new consumer", [
       {
-        peer_id: producerpeer.user.id,
+        peer_id: producer_peer.user.id,
         producer_id: producer.id,
         id: consumer.id,
         kind: consumer.kind,

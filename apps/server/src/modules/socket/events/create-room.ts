@@ -1,16 +1,48 @@
+import {
+  maxLength,
+  minLength,
+  optional,
+  picklist,
+  pipe,
+  strictObject,
+  string,
+  trim
+} from "valibot";
+import { RequiredText } from "../../../utils/schema.js";
 import { MediasoupRoom } from "../../mediasoup/room.js";
 import { grant_access } from "../../room/access.js";
 import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
+const CreateRoomSchema = strictObject({
+  name: pipe(
+    RequiredText("Room name is required."),
+    minLength(3, "Room name must be at least 3 characters.")
+  ),
+  description: optional(
+    pipe(
+      string(),
+      trim(),
+      maxLength(140, "Description must be at most 140 characters.")
+    )
+  ),
+  visibility: pipe(
+    string(),
+    trim(),
+    picklist(["private", "public"], "Visibility must be private or public.")
+  ),
+  password: optional(
+    pipe(
+      RequiredText("Password is required."),
+      minLength(5, "Password must be at least 5 characters."),
+      maxLength(128, "Password must be at most 128 characters.")
+    )
+  )
+});
+
 export const create_room: CallbackEvent<"create room"> = {
   on: "create room",
-  input: (s) => ({
-    name: s.string().min(3),
-    description: s.string().optional().max(140).allow(""),
-    visibility: s.string().valid("private", "public"),
-    password: s.string().optional().min(5).max(128)
-  }),
+  input: CreateRoomSchema,
   invoke: async ({ payload, cb, io, peer, socket }) => {
     const room = await Room.create({
       ...payload,

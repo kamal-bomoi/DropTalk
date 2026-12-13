@@ -1,5 +1,4 @@
 import { CustomError } from "@kamalyb/errors";
-import joi from "joi";
 import pino from "pino";
 import { to_error } from "../utils/error.js";
 import { env } from "./env.js";
@@ -74,7 +73,7 @@ function make<P extends LogFields>(level: Level): LogFn<P> {
     if (is_error) {
       const error = to_error(line.error);
 
-      if (error instanceof CustomError || joi.isError(error)) return;
+      if (error instanceof CustomError) return;
 
       line.error = error;
     }

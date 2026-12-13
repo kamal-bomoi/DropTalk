@@ -1,52 +1,64 @@
-import type { Schema, SchemaMap, ValidationOptions } from "joi";
-import joi from "joi";
-import type { Anything } from "types";
-
-export type S = typeof s;
-
-const options: ValidationOptions = {
-  allowUnknown: false,
-  presence: "required",
-  abortEarly: false,
-  errors: {
-    wrap: {
-      label: false
-    }
-  },
-  messages: {
-    "any.invalid": "Invalid {#label}"
-  }
-};
-
-const string = () => joi.string().required().trim();
-
-const number = () => joi.number().required();
-
-const boolean = () => joi.boolean().required();
-
-const date = () => joi.date().required();
-
-const object = <T>(map: SchemaMap<T, true>) => joi.object<T, true>(map);
-
-const anyobject = () => joi.object();
-
-const array = () => joi.array().required();
-
-const validate = <T>(schema: Schema<T>, value: Anything) =>
-  schema.validate(value, options);
-
-const validate_async = <T>(schema: Schema<T>, value: Anything) =>
-  schema.validateAsync(value, options);
-
-export const s = {
-  options,
+import { ValidationError } from "@kamalyb/errors";
+import type { AnyObject } from "types";
+import {
+  type BaseIssue,
+  custom,
+  type GenericSchema,
+  getDotPath,
+  literal,
+  nonEmpty,
+  optional,
+  pipe,
+  safeParse,
+  strictObject,
   string,
-  number,
-  boolean,
-  date,
-  object,
-  anyobject,
-  array,
-  validate,
-  validate_async
-} as const;
+  trim
+} from "valibot";
+
+export function RequiredText(message = "This field is required.") {
+  return pipe(string(), trim(), nonEmpty(message));
+}
+
+export function AnyObjectSchema<T extends object = AnyObject>(
+  message = "Expected an object."
+) {
+  return custom<T>(is_object, message);
+}
+
+export const UserSchema = strictObject({
+  id: RequiredText("User id is required."),
+  display_name: RequiredText("Display name is required.")
+});
+
+export const RequestEnvelopeSchema = strictObject({
+  __request__: literal(true, "Invalid request envelope."),
+  payload: AnyObjectSchema("Request payload must be an object."),
+  request_id: optional(RequiredText("Request id cannot be empty."))
+});
+
+export function parse<T>(schema: GenericSchema<unknown, T>, value: unknown): T {
+  const result = safeParse(schema, value, { abortPipeEarly: true });
+
+  if (!result.success) throw validation_error(result.issues);
+
+  return result.output;
+}
+
+export function validation_error(issues: readonly BaseIssue<unknown>[]) {
+  return new ValidationError(
+    issues.map((issue) => ({
+      message: issue.message,
+      path: getDotPath(issue) ?? ""
+    }))
+  );
+}
+
+export function is_object(input: unknown): input is AnyObject {
+  return !(
+    typeof input !== "object" ||
+    Array.isArray(input) ||
+    input instanceof Date ||
+    input === null ||
+    input instanceof Map
+  );
+}

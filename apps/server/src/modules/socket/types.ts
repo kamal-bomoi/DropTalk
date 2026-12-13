@@ -1,4 +1,3 @@
-import type { SchemaMap } from "joi";
 import type {
   ConsumerType,
   DtlsParameters,
@@ -15,7 +14,7 @@ import type {
   ServerToClientEvents as TServerToClientEvents,
   User
 } from "types";
-import type { S } from "../../utils/schema.js";
+import type { GenericSchema } from "valibot";
 import type { Peer } from "../mediasoup/peer.js";
 
 interface OutgoingTransportOptions {
@@ -103,7 +102,7 @@ type Invoke<T extends ServerEvent> = (
 interface BaseEvent<T extends ServerEvent> {
   on: T;
   invoke: Invoke<T>;
-  input?: (s: S) => SchemaMap<EventPayload<T>, true>;
+  input?: GenericSchema<unknown, EventPayload<T>>;
 }
 
 export interface Event<T extends ServerEvent> extends BaseEvent<T> {}

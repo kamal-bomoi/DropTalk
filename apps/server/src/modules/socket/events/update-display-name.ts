@@ -1,11 +1,18 @@
+import { minLength, pipe, strictObject } from "valibot";
+import { RequiredText } from "../../../utils/schema.js";
 import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
+const UpdateDisplayNameSchema = strictObject({
+  new_display_name: pipe(
+    RequiredText("Display name is required."),
+    minLength(3, "Display name must be at least 3 characters.")
+  )
+});
+
 export const update_display_name: CallbackEvent<"update display name"> = {
   on: "update display name",
-  input: (s) => ({
-    new_display_name: s.string().min(3)
-  }),
+  input: UpdateDisplayNameSchema,
   invoke: ({ peer, payload, cb, io }) => {
     peer.user.display_name = payload.new_display_name;
 

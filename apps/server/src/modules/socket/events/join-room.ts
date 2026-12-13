@@ -1,14 +1,21 @@
+import { maxLength, pipe, strictObject } from "valibot";
+import { AnyObjectSchema, RequiredText } from "../../../utils/schema.js";
 import { MediasoupRoom } from "../../mediasoup/room.js";
 import { require_access } from "../../room/access.js";
 import { Room } from "../../room/room.model.js";
 import type { CallbackEvent } from "../types.js";
 
+const JoinRoomSchema = strictObject({
+  room_id: pipe(
+    RequiredText("Room id is required."),
+    maxLength(64, "Room id must be at most 64 characters.")
+  ),
+  rtp_capabilities: AnyObjectSchema("RTP capabilities must be an object.")
+});
+
 export const join_room: CallbackEvent<"join"> = {
   on: "join",
-  input: (s) => ({
-    room_id: s.string().max(64),
-    rtp_capabilities: s.anyobject()
-  }),
+  input: JoinRoomSchema,
   invoke: async ({ peer, payload, socket, cb }) => {
     if (peer.active_room_id)
       throw new Error(

@@ -2,7 +2,7 @@ import type { Server } from "node:http";
 import consola from "consola";
 import { Server as SocketServer } from "socket.io";
 import { env } from "../../lib/env.js";
-import { s } from "../../utils/schema.js";
+import { parse } from "../../utils/schema.js";
 import { Peer } from "../mediasoup/peer.js";
 import { on_disconnect } from "./events/disconnect.js";
 import { handlers } from "./events/index.js";
@@ -14,7 +14,8 @@ import type {
   TypedIO,
   TypedSocket
 } from "./types.js";
-import { authenticate, on_error, validate_args } from "./utils.js";
+import { authenticate, on_error } from "./utils.js";
+import { validate_args } from "./validate-args.js";
 
 class SocketIO {
   #io?: TypedIO;
@@ -71,11 +72,8 @@ class SocketIO {
 
           let event_payload = t.event_payload;
 
-          if (event.input && t.event_payload)
-            event_payload = await s.validate_async(
-              s.object(event.input(s)),
-              t.event_payload
-            );
+          if (event.input && t.event_payload !== undefined)
+            event_payload = parse(event.input, t.event_payload);
 
           await event.invoke({
             io: this.#io,

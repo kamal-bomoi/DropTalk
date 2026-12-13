@@ -1,7 +1,16 @@
 import { ValidationError } from "@kamalyb/errors";
 import { nanoid } from "nanoid";
 import type { ChatMessage, User } from "types";
+import {
+  array,
+  maxLength,
+  minLength,
+  optional,
+  pipe,
+  strictObject
+} from "valibot";
 import { CHAT_TEXT_LIMIT } from "../../../utils/constants.js";
+import { RequiredText } from "../../../utils/schema.js";
 import { handle_command } from "../../bot/bot.js";
 import { MediasoupRoom } from "../../mediasoup/room.js";
 import { NotInRoomError } from "../errors.js";
@@ -10,17 +19,34 @@ import type { Event } from "../types.js";
 
 const WHISPER_RECIPIENTS_LIMIT = 8;
 
+const ChatMessageSchema = strictObject({
+  content: pipe(
+    RequiredText("Message cannot be empty."),
+    maxLength(
+      CHAT_TEXT_LIMIT,
+      `Message must be at most ${CHAT_TEXT_LIMIT} characters.`
+    )
+  ),
+  whisper_to: optional(
+    pipe(
+      array(
+        pipe(
+          RequiredText("Recipient id is required."),
+          maxLength(64, "Recipient id must be at most 64 characters.")
+        )
+      ),
+      minLength(1, "Select at least one recipient."),
+      maxLength(
+        WHISPER_RECIPIENTS_LIMIT,
+        `You can whisper to at most ${WHISPER_RECIPIENTS_LIMIT} people.`
+      )
+    )
+  )
+});
+
 export const chat_message: Event<"chat message"> = {
   on: "chat message",
-  input: (s) => ({
-    content: s.string().max(CHAT_TEXT_LIMIT),
-    whisper_to: s
-      .array()
-      .items(s.string().max(64))
-      .min(1)
-      .max(WHISPER_RECIPIENTS_LIMIT)
-      .optional()
-  }),
+  input: ChatMessageSchema,
   invoke: ({ peer, payload, io }) => {
     if (!peer.active_room_id) throw new NotInRoomError();
 

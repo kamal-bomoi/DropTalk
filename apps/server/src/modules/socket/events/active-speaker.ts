@@ -1,12 +1,15 @@
+import { boolean, strictObject } from "valibot";
 import { MediasoupRoom } from "../../mediasoup/room.js";
 import { NotInRoomError } from "../errors.js";
 import type { Event } from "../types.js";
 
+const ActiveSpeakerSchema = strictObject({
+  speaking: boolean()
+});
+
 export const active_speaker: Event<"active speaker"> = {
   on: "active speaker",
-  input: (s) => ({
-    speaking: s.boolean()
-  }),
+  input: ActiveSpeakerSchema,
   invoke: ({ peer, payload, io }) => {
     if (!peer.active_room_id) return;
 

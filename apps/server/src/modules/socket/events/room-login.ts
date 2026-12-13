@@ -1,4 +1,6 @@
 import { BadRequestError, RateLimitError } from "@kamalyb/errors";
+import { maxLength, pipe, strictObject } from "valibot";
+import { RequiredText } from "../../../utils/schema.js";
 import type { Peer } from "../../mediasoup/peer.js";
 import { grant_access } from "../../room/access.js";
 import { Room } from "../../room/room.model.js";
@@ -31,12 +33,20 @@ const bucket = (peer: Peer, room_id: string) => {
   return { rooms, entry };
 };
 
+const RoomLoginSchema = strictObject({
+  room_id: pipe(
+    RequiredText("Room id is required."),
+    maxLength(64, "Room id must be at most 64 characters.")
+  ),
+  password: pipe(
+    RequiredText("Password is required."),
+    maxLength(128, "Password must be at most 128 characters.")
+  )
+});
+
 export const room_login: CallbackEvent<"room login"> = {
   on: "room login",
-  input: (s) => ({
-    room_id: s.string().max(64),
-    password: s.string().min(1).max(128)
-  }),
+  input: RoomLoginSchema,
   invoke: async ({ payload, cb, peer }) => {
     const room = Room.find_by_id_or_fail(payload.room_id);
 

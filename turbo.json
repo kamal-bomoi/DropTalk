@@ -1,24 +1,46 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "ui": "tui",
+  "ui": "stream",
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "PORT",
+        "WEB_URL",
+        "LISTEN_IP",
+        "ANNOUNCED_IP",
+        "SENTRY_DSN",
+        "MEDIASOUP_MIN_PORT",
+        "MEDIASOUP_MAX_PORT",
+        "NODE_ENV"
+      ]
     },
     "start": {
+      "dependsOn": ["build"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "PORT",
+        "WEB_URL",
+        "LISTEN_IP",
+        "ANNOUNCED_IP",
+        "SENTRY_DSN",
+        "MEDIASOUP_MIN_PORT",
+        "MEDIASOUP_MAX_PORT",
+        "NODE_ENV"
+      ]
     },
     "clean": {
       "cache": false
     },
     "typecheck": {
-      "cache": false
+      "dependsOn": ["^build"],
+      "outputs": []
     }
   }
 }

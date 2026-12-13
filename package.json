@@ -12,6 +12,7 @@
     "server:test": "yarn workspace server test",
     "web:dev": "turbo dev --filter=web...",
     "web:build": "turbo build --filter=web",
+    "web:start": "turbo start --filter=web",
     "web:typecheck": "turbo typecheck --filter=web",
     "clean": "turbo clean",
     "typecheck": "turbo typecheck",

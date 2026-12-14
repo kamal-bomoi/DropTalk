@@ -1,6 +1,14 @@
 import type { ErrorProps } from "./error.js";
 import type { Anything } from "./misc.js";
-import type { ChatMessage, Room, RoomVisibility } from "./room.js";
+import type {
+  ChatMessage,
+  Room,
+  RoomMember,
+  RoomMode,
+  RoomRole,
+  RoomVisibility,
+  SpeakRequestReason
+} from "./room.js";
 import type { User } from "./user.js";
 
 type Cb<T> = (t: T) => void;
@@ -11,7 +19,7 @@ export type Direction = "send" | "receive";
 
 export type EventError = {
   event?: Exclude<
-    keyof ServerToClientEvents<{}, {}, {}, {}, {}>,
+    keyof ClientToServerEvents<{}, {}, {}, {}, {}>,
     "request error"
   >;
   errors: Omit<ErrorProps, "location">[];
@@ -37,7 +45,7 @@ export interface ServerToClientEvents<
 
   produce: (t: { id: string }) => void;
 
-  join: (t: { peers: User[] }) => void;
+  join: (t: { peers: RoomMember[] }) => void;
 
   rooms: (t: { rooms: Room[] }) => void;
 
@@ -49,7 +57,20 @@ export interface ServerToClientEvents<
 
   "resume producer": () => void;
 
-  "new peer": (t: { peer: User }) => void;
+  "new peer": (t: { peer: User; role: RoomRole }) => void;
+
+  "speak request": (t: { peer: User }) => void;
+
+  "speak request resolved": (t: {
+    approved: boolean;
+    reason: SpeakRequestReason;
+  }) => void;
+
+  "peer role changed": (t: { peer_id: string; role: RoomRole }) => void;
+
+  "host presence": (t: { present: boolean }) => void;
+
+  "room ended": (t: { room_id: string }) => void;
 
   "new consumer": (t: {
     peer_id: string;
@@ -150,8 +171,18 @@ export interface ClientToServerEvents<
     t: {
       room_id: string;
       rtp_capabilities: RtpCapabilities; // only if we want to consume
+      /** Proof that this browser created the room; lets a reloaded host reclaim it. */
+      host_key?: string;
     },
-    cb: Cb<{ peers: User[] }>
+    cb: Cb<{
+      peers: RoomMember[];
+      role: RoomRole;
+      host_id: string;
+      host_present: boolean;
+      requests?: User[];
+      /** True when this join re-bound host ownership to this browser. */
+      reclaimed: boolean;
+    }>
   ) => void;
 
   rooms: (cb: Cb<{ rooms: Room[] }>) => void;
@@ -161,9 +192,10 @@ export interface ClientToServerEvents<
       name: string;
       description?: string;
       visibility: RoomVisibility;
+      mode?: RoomMode;
       password?: string;
     },
-    cb: Cb<{ room: Room }>
+    cb: Cb<{ room: Room; host_key: string }>
   ) => void;
 
   "close producer": (t: { producer_id: string }, cb: VCb) => void;
@@ -191,6 +223,17 @@ export interface ClientToServerEvents<
     t: { room_id: string; password: string },
     cb: Cb<{ ok: boolean }>
   ) => void;
+
+  "request to speak": (t: { room_id: string }, cb: VCb) => void;
+
+  "respond to speak request": (
+    t: { room_id: string; peer_id: string; approve: boolean },
+    cb: VCb
+  ) => void;
+
+  "leave stage": (t: { room_id: string }, cb: VCb) => void;
+
+  "end room": (t: { room_id: string }, cb: VCb) => void;
 }
 
 export interface InterServerEvents {

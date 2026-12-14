@@ -4,13 +4,17 @@ import { useShallow } from "../../hooks/use-shallow";
 import { SMALL_LAYOUT } from "../../hooks/use-small-layout";
 import { useUpdateSocketQuery } from "../../hooks/use-update-socket-query";
 import { useConsumerStore } from "../../store/consumer";
+import { useMicStore } from "../../store/mic";
 import { usePeerStore } from "../../store/peer";
+import { useProducerStore } from "../../store/producer";
 import { useRoomStore } from "../../store/room";
 import { useRoomChatStore } from "../../store/room-chat";
 import { useRoomChatDrawer } from "../../store/room-chat-drawer";
-import { useSettingsStore } from "../../store/settings";
+import { useStageStore } from "../../store/stage";
 import { useTransportStore } from "../../store/transport";
 import { useUserStore } from "../../store/user";
+import { clear_host_key } from "../../utils/host-key";
+import { notify } from "../../utils/notify";
 import { reset } from "../../utils/reset";
 import { useSocket } from "./socket-provider";
 import type { SocketEventHandler } from "./types";
@@ -89,11 +93,11 @@ export const SocketHandler = () => {
       }
     };
 
-    const on_new_peer: SocketEventHandler<"new peer"> = ({ peer }) => {
+    const on_new_peer: SocketEventHandler<"new peer"> = ({ peer, role }) => {
       add_peer(peer);
+      useStageStore.getState().set_role(peer.id, role);
 
-      if (useSettingsStore.getState().notify_on_join)
-        toast.info(`${peer.display_name} has joined the room`);
+      notify.info(`${peer.display_name} has joined the room`);
     };
 
     const on_consumer_closed: SocketEventHandler<"consumer closed"> = ({
@@ -116,6 +120,72 @@ export const SocketHandler = () => {
 
     const on_peer_left: SocketEventHandler<"peer left"> = ({ peer }) => {
       remove_peer(peer.id);
+      useStageStore.getState().remove_request(peer.id);
+    };
+
+    const on_speak_request: SocketEventHandler<"speak request"> = ({
+      peer
+    }) => {
+      useStageStore.getState().add_request(peer);
+
+      notify.info(`${peer.display_name} wants to speak`);
+    };
+
+    const on_speak_request_resolved: SocketEventHandler<
+      "speak request resolved"
+    > = ({ approved, reason }) => {
+      useStageStore.getState().set({ requesting: false });
+
+      if (approved)
+        notify.success("You are on stage. Unmute when you are ready.");
+      else if (reason === "denied")
+        notify.warn("The host declined your request to speak.");
+      else notify.info("Speaking requests are paused because the host left.");
+    };
+
+    const on_peer_role_changed: SocketEventHandler<"peer role changed"> = ({
+      peer_id,
+      role
+    }) => {
+      const stage = useStageStore.getState();
+
+      stage.set_role(peer_id, role);
+
+      if (peer_id === useUserStore.getState().user?.id) {
+        stage.set_self_role(role);
+
+        if (role === "listener") {
+          // The server closed this peer's producers; mirror that locally so the
+          // mic track is released and a later promotion republishes cleanly.
+          useProducerStore.getState().reset();
+          useMicStore.getState().reset();
+
+          notify.info("You are back in the audience.");
+        }
+      }
+    };
+
+    const on_host_presence: SocketEventHandler<"host presence"> = ({
+      present
+    }) => {
+      const stage = useStageStore.getState();
+
+      stage.set({
+        host_present: present,
+        ...(present ? {} : { requesting: false })
+      });
+
+      if (present) notify.info("The host is back.");
+      else notify.warn("The host left. Speaking requests are paused.");
+    };
+
+    const on_room_ended: SocketEventHandler<"room ended"> = () => {
+      reset({
+        room: {
+          state: "closed",
+          warn_message: "The host ended this room."
+        }
+      });
     };
 
     const on_active_speaker: SocketEventHandler<"active speaker"> = ({
@@ -135,6 +205,8 @@ export const SocketHandler = () => {
     };
 
     const on_delete_room: SocketEventHandler<"delete room"> = ({ room_id }) => {
+      clear_host_key(room_id);
+
       update_query("rooms", (draft) => {
         const index = draft.rooms.findIndex((room) => room.id === room_id);
 
@@ -200,6 +272,11 @@ export const SocketHandler = () => {
     socket.on("update room members count", on_update_room_members_count);
     socket.on("room session at", on_room_session_at);
     socket.on("transport closed", on_transport_closed);
+    socket.on("speak request", on_speak_request);
+    socket.on("speak request resolved", on_speak_request_resolved);
+    socket.on("peer role changed", on_peer_role_changed);
+    socket.on("host presence", on_host_presence);
+    socket.on("room ended", on_room_ended);
 
     return () => {
       socket.off("error", on_error);
@@ -217,6 +294,11 @@ export const SocketHandler = () => {
       socket.off("update room members count", on_update_room_members_count);
       socket.off("room session at", on_room_session_at);
       socket.off("transport closed", on_transport_closed);
+      socket.off("speak request", on_speak_request);
+      socket.off("speak request resolved", on_speak_request_resolved);
+      socket.off("peer role changed", on_peer_role_changed);
+      socket.off("host presence", on_host_presence);
+      socket.off("room ended", on_room_ended);
     };
   }, [socket]);
 

@@ -1,8 +1,13 @@
-import { NotFoundError } from "@kamalyb/errors";
+import {
+  BadRequestError,
+  NotAuthorizedError,
+  NotFoundError
+} from "@kamalyb/errors";
 import type { Consumer, Producer, Router } from "mediasoup/types";
-import type { Room as RoomType } from "types";
+import type { RoomMode, RoomRole, Room as RoomType } from "types";
 import { logger } from "../../lib/logger.js";
 import { Room } from "../room/room.model.js";
+import { NotInRoomError } from "../socket/errors.js";
 import type { TypedIO } from "../socket/types.js";
 import type { Peer } from "./peer.js";
 import { workers } from "./workers.js";
@@ -13,6 +18,8 @@ export class MediasoupRoom {
   public id: string;
   public peers: Map<string, Peer>;
   public router: Router;
+  public roles: Map<string, RoomRole>;
+  public speak_requests: Map<string, { requested_at: number }>;
   public in_session_at?: Date | null;
 
   readonly #io: TypedIO;
@@ -33,6 +40,8 @@ export class MediasoupRoom {
     this.#doc = doc;
 
     this.peers = new Map<string, Peer>();
+    this.roles = new Map<string, RoomRole>();
+    this.speak_requests = new Map();
   }
 
   static async create({ io, doc }: { io: TypedIO; doc: Room }) {
@@ -103,6 +112,174 @@ export class MediasoupRoom {
     return this.#doc.json();
   }
 
+  get mode(): RoomMode {
+    return this.#doc.mode;
+  }
+
+  get creator_id(): string {
+    return this.#doc.creator.id;
+  }
+
+  get host_present(): boolean {
+    return this.peers.has(this.creator_id);
+  }
+
+  is_host(peer_id: string): boolean {
+    return peer_id === this.creator_id;
+  }
+
+  role_of(peer_id: string): RoomRole {
+    if (this.#doc.mode === "open" || this.is_host(peer_id)) return "speaker";
+
+    return this.roles.get(peer_id) ?? "listener";
+  }
+
+  request_speak(peer: Peer): void {
+    if (peer.active_room_id !== this.id || !this.has(peer.user.id))
+      throw new NotInRoomError();
+
+    if (this.#doc.mode !== "stage")
+      throw new BadRequestError("This room does not have a stage.");
+
+    if (this.is_host(peer.user.id))
+      throw new BadRequestError("You are already on stage.");
+
+    if (this.role_of(peer.user.id) === "speaker")
+      throw new BadRequestError("You are already on stage.");
+
+    if (!this.host_present)
+      throw new BadRequestError("The host is away right now.");
+
+    if (this.speak_requests.has(peer.user.id))
+      throw new BadRequestError("You already have a pending request.");
+
+    this.speak_requests.set(peer.user.id, { requested_at: Date.now() });
+
+    this.peers
+      .get(this.creator_id)
+      ?.notify("speak request", [{ peer: peer.user }]);
+  }
+
+  resolve_speak_request({
+    actor_id,
+    target_id,
+    approve
+  }: {
+    actor_id: string;
+    target_id: string;
+    approve: boolean;
+  }): void {
+    if (!this.has(actor_id)) throw new NotInRoomError();
+
+    if (!this.is_host(actor_id))
+      throw new NotAuthorizedError("Only the host can do that.");
+
+    if (!this.speak_requests.has(target_id))
+      throw new BadRequestError("No pending request from that peer.");
+
+    this.speak_requests.delete(target_id);
+
+    const target = this.peers.get(target_id);
+
+    if (!target) return;
+
+    if (approve) {
+      this.roles.set(target_id, "speaker");
+
+      this.#io
+        .to(this.id)
+        .emit("peer role changed", { peer_id: target_id, role: "speaker" });
+    }
+
+    target.notify("speak request resolved", [
+      { approved: approve, reason: approve ? "approved" : "denied" }
+    ]);
+  }
+
+  demote(peer: Peer): void {
+    if (peer.active_room_id !== this.id || !this.has(peer.user.id))
+      throw new NotInRoomError();
+
+    if (this.is_host(peer.user.id))
+      throw new BadRequestError("The host cannot leave the stage.");
+
+    this.roles.set(peer.user.id, "listener");
+
+    for (const producer of peer.producers.values()) producer.close();
+
+    peer.producers.clear();
+
+    this.#io
+      .to(this.id)
+      .emit("peer role changed", { peer_id: peer.user.id, role: "listener" });
+  }
+
+  end(): void {
+    const id = this.id;
+
+    for (const peer of this.peers.values()) {
+      // The host initiated this; telling them the host ended the room is noise.
+      if (!this.is_host(peer.user.id))
+        peer.notify("room ended", [{ room_id: id }]);
+
+      peer.reset();
+      peer.socket.leave(id);
+    }
+
+    this.peers.clear();
+    this.roles.clear();
+    this.speak_requests.clear();
+
+    this.router.close();
+    this.in_session_at = null;
+
+    MediasoupRoom.remove(id);
+    Room.delete(id);
+
+    this.#io.emit("delete room", { room_id: id });
+  }
+
+  /**
+   * Re-bind host ownership to a peer presenting the room's host key. Only
+   * possible while the current host is gone; a live host keeps the room so two
+   * tabs cannot fight over it. A host peer whose socket already closed (the
+   * reload race) is evicted first.
+   */
+  reclaim_host(peer: Peer, host_key: string | undefined): boolean {
+    if (!this.#doc.matches_host_key(host_key)) return false;
+
+    const previous_id = this.creator_id;
+
+    if (previous_id === peer.user.id) return false;
+
+    const previous = this.peers.get(previous_id);
+
+    if (previous) {
+      if (previous.socket.connected) return false;
+
+      previous.reset();
+      previous.socket.leave(this.id);
+      this.peers.delete(previous_id);
+
+      this.#io.to(this.id).emit("peer left", { peer: previous.user });
+
+      // The stale host never reviewed anything; release requesters.
+      for (const requester_id of this.speak_requests.keys())
+        this.peers
+          .get(requester_id)
+          ?.notify("speak request resolved", [
+            { approved: false, reason: "host_left" }
+          ]);
+
+      this.speak_requests.clear();
+    }
+
+    this.roles.delete(previous_id);
+    this.#doc.reassign_creator(peer.user);
+
+    return true;
+  }
+
   join(peer: Peer): void {
     const existing = this.peers.get(peer.user.id);
 
@@ -119,6 +296,15 @@ export class MediasoupRoom {
     ]);
 
     this.peers.set(peer.user.id, peer);
+
+    if (!this.roles.has(peer.user.id))
+      this.roles.set(
+        peer.user.id,
+        this.is_host(peer.user.id) ? "speaker" : "listener"
+      );
+
+    if (this.is_host(peer.user.id))
+      peer.socket.to(this.id).emit("host presence", { present: true });
 
     if (this.#doc.is_public())
       this.#io.emit("update room members count", {
@@ -260,6 +446,27 @@ export class MediasoupRoom {
 
     peer.reset();
     this.peers.delete(peer.user.id);
+
+    const was_host = this.is_host(peer.user.id);
+
+    this.roles.delete(peer.user.id);
+    this.speak_requests.delete(peer.user.id);
+
+    // No host means nobody can approve requests, so drop the queue instead of
+    // leaving requesters waiting forever. Their UI is notified via the resolved
+    // event; approval is never implied.
+    if (was_host) {
+      for (const requester_id of this.speak_requests.keys())
+        this.peers
+          .get(requester_id)
+          ?.notify("speak request resolved", [
+            { approved: false, reason: "host_left" }
+          ]);
+
+      this.speak_requests.clear();
+
+      peer.socket.to(this.id).emit("host presence", { present: false });
+    }
 
     if (this.#doc.is_public())
       this.#io.emit("update room members count", {

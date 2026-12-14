@@ -10,8 +10,11 @@ import { Alert } from "../../components/alert";
 import { Layout } from "../../components/layout";
 import { useActiveSpeaker } from "../../hooks/use-active-speaker";
 import { useSmallLayout } from "../../hooks/use-small-layout";
+import { useProducerStore } from "../../store/producer";
 import { useRoomStore } from "../../store/room";
 import { useRoomChatDrawer } from "../../store/room-chat-drawer";
+import { useStageStore } from "../../store/stage";
+import { useUserStore } from "../../store/user";
 import type { PageComponent } from "../../types";
 import { request } from "../../utils/request";
 import { useSocket } from "../socket/socket-provider";
@@ -28,8 +31,21 @@ interface Props {
 export const RoomPage: PageComponent<Props> = ({ room }) => {
   useActiveSpeaker();
   const mounted = useMounted();
-  const { join, leave, toggle_mute } = useRoom(room);
+  const {
+    join,
+    leave,
+    toggle_mute,
+    start_producing,
+    request_to_speak,
+    respond,
+    leave_stage,
+    end_room
+  } = useRoom(room);
   const room_state = useRoomStore((state) => state.state);
+  const warn_message = useRoomStore((state) => state.warn_message);
+  const role = useStageStore((state) => state.role);
+  const host_id = useStageStore((state) => state.host_id);
+  const producing_ref = useRef(false);
   const { socket, state } = useSocket();
   const [ok, set_ok] = useState(false);
   const called = useRef(false);
@@ -69,6 +85,19 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
   }, [locked, socket, state, room.id]);
 
   useEffect(() => {
+    if (state === "connected") return;
+
+    // Socket dropped: allow the join effect below to re-run once the provider
+    // reconnects. Password rooms must re-verify access for the new connection.
+    called.current = false;
+
+    if (locked) {
+      set_ok(false);
+      set_checking(true);
+    }
+  }, [state, locked]);
+
+  useEffect(() => {
     if (
       ((locked && ok) || !locked) &&
       state === "connected" &&
@@ -83,9 +112,31 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
   useEffect(() => {
     if (room_state !== "closed") return;
 
-    toast.error("Audio connection lost");
+    toast.error(warn_message || "Audio connection lost");
     replace("/app/rooms");
-  }, [room_state, replace]);
+  }, [room_state, replace, warn_message]);
+
+  // Speakers publish only once they are on stage. Listeners never hit the mic
+  // prompt. In open mode, `role` is "speaker" for everyone on join. Only stage
+  // speakers who were granted a slot land muted; the host and open mic rooms
+  // start live.
+  useEffect(() => {
+    if (room_state !== "connected" || role !== "speaker") return;
+    if (useProducerStore.getState().producer) return;
+    if (producing_ref.current) return;
+
+    const user = useUserStore.getState().user;
+    const host = host_id ?? room.creator.id;
+    const mute = room.mode === "stage" && user?.id !== host;
+
+    producing_ref.current = true;
+
+    start_producing({ mute })
+      .catch(() => toast.error("Could not start your microphone."))
+      .finally(() => {
+        producing_ref.current = false;
+      });
+  }, [room_state, role, start_producing, room.mode, room.creator.id, host_id]);
 
   const safe_leave = useCallback(async () => {
     if (left.current) return;
@@ -157,7 +208,17 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
             overflow: "hidden"
           }}
         >
-          <RoomPanel room={room} actions={{ leave: exit, toggle_mute }} />
+          <RoomPanel
+            room={room}
+            actions={{
+              leave: exit,
+              toggle_mute,
+              request_to_speak,
+              respond,
+              leave_stage,
+              end_room
+            }}
+          />
           {matches ? (
             <>
               <Box

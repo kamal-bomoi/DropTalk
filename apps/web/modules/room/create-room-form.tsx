@@ -4,6 +4,7 @@ import {
   Checkbox,
   Group,
   PasswordInput,
+  SegmentedControl,
   Stack,
   Text,
   TextInput,
@@ -12,8 +13,10 @@ import {
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { toast } from "react-toastify";
+import type { RoomMode } from "types";
 import { useUpdateSocketQuery } from "../../hooks/use-update-socket-query";
 import { useSettingsStore } from "../../store/settings";
+import { set_host_key } from "../../utils/host-key";
 import { request } from "../../utils/request";
 import { useSocket } from "../socket/socket-provider";
 
@@ -32,7 +35,8 @@ export const CreateRoomForm = ({ on_cancel }: Props) => {
     description: "",
     private: false,
     require_password: false,
-    password: ""
+    password: "",
+    mode: "open" as RoomMode
   });
 
   const on_change = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,16 +63,18 @@ export const CreateRoomForm = ({ on_cancel }: Props) => {
     set_creating(true);
 
     try {
-      const { room } = await request({
+      const { room, host_key } = await request({
         socket,
         event: "create room",
         payload: {
           name: form.name,
           description: form.description,
           password: form.require_password ? password : undefined,
-          visibility: form.private ? "private" : "public"
+          visibility: form.private ? "private" : "public",
+          mode: form.mode
         }
       });
+      set_host_key(room.id, host_key);
       on_cancel();
       update("rooms", (draft) => {
         draft.rooms.unshift(room);
@@ -114,6 +120,28 @@ export const CreateRoomForm = ({ on_cancel }: Props) => {
               onChange={on_change}
             />
           </Stack>
+        </Box>
+
+        <Box>
+          <Title order={4} mb="sm">
+            Mode
+          </Title>
+          <SegmentedControl
+            fullWidth
+            value={form.mode}
+            onChange={(value) =>
+              set_form((prev) => ({ ...prev, mode: value as RoomMode }))
+            }
+            data={[
+              { label: "Open mic", value: "open" },
+              { label: "Stage", value: "stage" }
+            ]}
+          />
+          <Text size="xs" c="dimmed" mt="xs">
+            {form.mode === "open"
+              ? "Everyone who joins can speak."
+              : "Joiners listen until you approve their request to speak."}
+          </Text>
         </Box>
 
         <Box>

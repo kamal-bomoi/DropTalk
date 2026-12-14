@@ -1,4 +1,4 @@
-import { Box, Button, Group, Text, ThemeIcon } from "@mantine/core";
+import { Badge, Box, Button, Group, Text, ThemeIcon } from "@mantine/core";
 import { IconLock, IconUsers } from "@tabler/icons-react";
 import { useRouter } from "next/router";
 import type { Room } from "types";
@@ -43,6 +43,11 @@ export const RoomCard = ({ room }: Props) => {
               <ThemeIcon size="sm" radius="sm" color="yellow" variant="light">
                 <IconLock size={12} />
               </ThemeIcon>
+            )}
+            {room.mode === "stage" && (
+              <Badge size="xs" radius="sm" color="grape" variant="light">
+                Stage
+              </Badge>
             )}
           </Group>
           {room.description ? (

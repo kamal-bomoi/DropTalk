@@ -1,7 +1,13 @@
 import { BadRequestError, NotFoundError } from "@kamalyb/errors";
 import argon2 from "argon2";
 import { nanoid } from "nanoid";
-import type { RoomStatus, Room as RoomType, RoomVisibility, User } from "types";
+import type {
+  RoomMode,
+  RoomStatus,
+  Room as RoomType,
+  RoomVisibility,
+  User
+} from "types";
 import { env } from "../../lib/env.js";
 import type { EventPayload } from "../socket/types.js";
 
@@ -22,20 +28,34 @@ export class Room {
 
   public visibility: RoomVisibility;
 
+  public mode: RoomMode;
+
+  /**
+   * Bearer secret returned only to the creator. Because the anonymous user id
+   * is minted per page load, this is what lets the same browser reclaim host
+   * after a reload or a closed tab.
+   */
+  public readonly host_key: string;
+
   private readonly password?: string;
 
   private constructor({
     name,
     visibility,
+    mode,
     description,
     password,
     creator
   }: EventPayload<"create room"> & { creator: User }) {
     this.id = nanoid(6);
 
+    this.host_key = nanoid(32);
+
     this.name = name;
 
     this.visibility = visibility;
+
+    this.mode = mode ?? "open";
 
     this.description = description;
 
@@ -86,6 +106,15 @@ export class Room {
     return this.password ? "protected" : "unprotected";
   }
 
+  matches_host_key(key: string | undefined): boolean {
+    return Boolean(key) && key === this.host_key;
+  }
+
+  reassign_creator(user: User): void {
+    this.creator = user;
+    this.updated_at = new Date();
+  }
+
   verify_password(plain: string): Promise<boolean> {
     if (!this.password)
       throw new BadRequestError("Room is not password protected");
@@ -105,6 +134,7 @@ export class Room {
       created_at: this.created_at.toISOString(),
       updated_at: this.updated_at.toISOString(),
       visibility: this.visibility,
+      mode: this.mode,
       creator: this.creator,
       status: this.status
     };

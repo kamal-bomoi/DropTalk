@@ -28,12 +28,12 @@ export const SettingsPage: PageComponent = () => {
   );
   const [name, set_name] = useState(user.display_name);
   const { socket } = useSocket();
-  const { auto_join, notify_on_join, set_settings, timestamp } =
+  const { auto_join, set_settings, timestamp, toasts_enabled } =
     useSettingsStore(
       useShallow((state) => ({
         auto_join: state.auto_join_room,
-        notify_on_join: state.notify_on_join,
         timestamp: state.message_timestamp,
+        toasts_enabled: state.toasts_enabled,
         set_settings: state.set
       }))
     );
@@ -138,16 +138,17 @@ export const SettingsPage: PageComponent = () => {
                 }
               />
               <Switch
-                label={
-                  <Text component="span">
-                    Notify when someone joins the room
-                  </Text>
-                }
+                label={<Text component="span">Show in-app notifications</Text>}
+                description="Joins, speaking requests, and host or stage updates. Errors still appear."
                 size="sm"
-                checked={notify_on_join}
-                onChange={(e) =>
-                  set_settings({ notify_on_join: e.currentTarget.checked })
-                }
+                checked={toasts_enabled}
+                onChange={(e) => {
+                  const checked = e.currentTarget.checked;
+
+                  set_settings({ toasts_enabled: checked });
+
+                  if (!checked) toast.dismiss();
+                }}
               />
               <Switch
                 label={

@@ -31,6 +31,13 @@ const CreateRoomSchema = strictObject({
     trim(),
     picklist(["private", "public"], "Visibility must be private or public.")
   ),
+  mode: optional(
+    pipe(
+      string(),
+      trim(),
+      picklist(["open", "stage"], "Mode must be open or stage.")
+    )
+  ),
   password: optional(
     pipe(
       RequiredText("Password is required."),
@@ -64,7 +71,8 @@ export const create_room: CallbackEvent<"create room"> = {
     if (room.is_public()) socket.broadcast.emit("create room", { room: r });
 
     cb({
-      room: r
+      room: r,
+      host_key: room.host_key
     });
   }
 };

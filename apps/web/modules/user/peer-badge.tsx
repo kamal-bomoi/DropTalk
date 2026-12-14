@@ -1,7 +1,7 @@
 import { Box, Modal, Slider, Stack, Text, ThemeIcon } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconMicrophoneOff } from "@tabler/icons-react";
-import type { User } from "types";
+import type { RoomRole, User } from "types";
 import { useShallow } from "../../hooks/use-shallow";
 import { useConsumerStore } from "../../store/consumer";
 import { Audio } from "../audio/audio";
@@ -9,11 +9,15 @@ import { Audio } from "../audio/audio";
 export const PeerBadge = ({
   peer,
   speaker,
-  me
+  me,
+  stage_role,
+  host
 }: {
   peer: User;
   speaker: boolean;
   me: boolean;
+  stage_role?: RoomRole;
+  host?: boolean;
 }) => {
   const [opened, { open, close }] = useDisclosure(false);
   const { consumers, set_volume } = useConsumerStore(
@@ -82,11 +86,15 @@ export const PeerBadge = ({
         >
           {me ? "You" : peer.display_name}
         </Text>
-        {speaker && (
+        {speaker ? (
           <Text size="xs" c={me ? "red" : "indigo"}>
             Speaking
           </Text>
-        )}
+        ) : host || stage_role ? (
+          <Text size="xs" c="dimmed">
+            {host ? "Host" : stage_role === "speaker" ? "On stage" : "Listener"}
+          </Text>
+        ) : null}
       </Stack>
     </Box>
   );

@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Badge,
   Box,
   Button,
   Group,
@@ -11,12 +12,19 @@ import {
   Text
 } from "@mantine/core";
 import { useClipboard, useDisclosure, useHotkeys } from "@mantine/hooks";
-import { IconInfoCircle, IconLogout, IconShare } from "@tabler/icons-react";
-import type { Room } from "types";
+import {
+  IconCheck,
+  IconInfoCircle,
+  IconLogout,
+  IconShare,
+  IconX
+} from "@tabler/icons-react";
+import type { Room, RoomRole } from "types";
 import { KeyboardShortcut } from "../../components/keyboard-shortcut";
 import { useShallow } from "../../hooks/use-shallow";
 import { usePeerStore } from "../../store/peer";
 import { useRoomStore } from "../../store/room";
+import { useStageStore } from "../../store/stage";
 import { useUserStore } from "../../store/user";
 import { ToggleMuteButton } from "../audio/toggle-mute-button";
 import { PeerBadge } from "../user/peer-badge";
@@ -27,6 +35,10 @@ interface Props {
   actions: {
     leave: () => Promise<void>;
     toggle_mute: () => Promise<void>;
+    request_to_speak: () => Promise<void>;
+    respond: (peer_id: string, approve: boolean) => Promise<void>;
+    leave_stage: () => Promise<void>;
+    end_room: () => Promise<void>;
   };
 }
 
@@ -36,6 +48,25 @@ export const RoomPanel = ({ room, actions }: Props) => {
   const clipboard = useClipboard({ timeout: 1500 });
   const elapsed = useRoomTimeElapsed();
   const [opened, { open, close }] = useDisclosure(false);
+  const {
+    mode,
+    role,
+    host_id,
+    peer_roles,
+    requesting,
+    pending_requests,
+    host_present
+  } = useStageStore(
+    useShallow((state) => ({
+      mode: state.mode,
+      role: state.role,
+      host_id: state.host_id,
+      peer_roles: state.peer_roles,
+      requesting: state.requesting,
+      pending_requests: state.pending_requests,
+      host_present: state.host_present
+    }))
+  );
   const { active_speakers, room_state, set_room_store, warning } = useRoomStore(
     useShallow((state) => ({
       room_state: state.state,
@@ -46,6 +77,28 @@ export const RoomPanel = ({ room, actions }: Props) => {
   );
 
   const leaving = room_state === "disconnecting";
+  // `host_id` comes from the join response and reflects a reclaimed host; the
+  // page's `room` prop still carries the creator id from when it loaded.
+  const effective_host_id = host_id ?? room.creator.id;
+  const is_host = user?.id === effective_host_id;
+  const on_stage = role === "speaker";
+  const stage_mode = mode === "stage";
+
+  const members = user
+    ? [
+        { user, role: (is_host ? "speaker" : role) as RoomRole, me: true },
+        ...Object.values(peers).map((peer) => ({
+          user: peer,
+          role: (peer.id === effective_host_id
+            ? "speaker"
+            : (peer_roles[peer.id] ?? "listener")) as RoomRole,
+          me: false
+        }))
+      ]
+    : [];
+
+  const speakers = members.filter((member) => member.role === "speaker");
+  const audience = members.filter((member) => member.role === "listener");
 
   useHotkeys([
     ["l", actions.leave],
@@ -79,6 +132,16 @@ export const RoomPanel = ({ room, actions }: Props) => {
           </Notification>
         )}
 
+        {stage_mode && !host_present && (
+          <Notification
+            color="yellow"
+            withCloseButton={false}
+            style={{ borderRadius: 0 }}
+          >
+            The host is away. Speaking requests are paused.
+          </Notification>
+        )}
+
         <Box
           p="lg"
           style={{
@@ -92,9 +155,18 @@ export const RoomPanel = ({ room, actions }: Props) => {
             gap="md"
           >
             <Box style={{ minWidth: 0 }}>
-              <Text fw={700} size="lg" style={{ letterSpacing: "-0.01em" }}>
-                {room.name}
-              </Text>
+              <Group gap="xs" align="center">
+                <Text fw={700} size="lg" style={{ letterSpacing: "-0.01em" }}>
+                  {room.name}
+                </Text>
+                <Badge
+                  size="xs"
+                  variant="light"
+                  color={stage_mode ? "grape" : "indigo"}
+                >
+                  {stage_mode ? "Stage" : "Open mic"}
+                </Badge>
+              </Group>
               {room.description ? (
                 <Text size="sm" c="dimmed" mt={2}>
                   {room.description}
@@ -121,7 +193,36 @@ export const RoomPanel = ({ room, actions }: Props) => {
             wrap="wrap"
             gap="sm"
           >
-            <ToggleMuteButton toggle={actions.toggle_mute} />
+            <Group gap="sm">
+              {!stage_mode || on_stage ? (
+                <ToggleMuteButton toggle={actions.toggle_mute} />
+              ) : (
+                <Button
+                  radius="md"
+                  variant="light"
+                  color="indigo"
+                  onClick={() => void actions.request_to_speak()}
+                  loading={requesting}
+                  disabled={requesting || !host_present}
+                >
+                  {requesting
+                    ? "Request sent"
+                    : host_present
+                      ? "Request to speak"
+                      : "Host away"}
+                </Button>
+              )}
+              {stage_mode && on_stage && !is_host && (
+                <Button
+                  radius="md"
+                  variant="subtle"
+                  color="gray"
+                  onClick={() => void actions.leave_stage()}
+                >
+                  Leave stage
+                </Button>
+              )}
+            </Group>
             <Group gap="sm">
               <Button
                 radius="md"
@@ -132,6 +233,19 @@ export const RoomPanel = ({ room, actions }: Props) => {
               >
                 {clipboard.copied ? "Copied" : "Share link"}
               </Button>
+              {is_host && (
+                <Button
+                  radius="md"
+                  variant="subtle"
+                  color="red"
+                  onClick={() => {
+                    if (window.confirm("End this room for everyone?"))
+                      void actions.end_room();
+                  }}
+                >
+                  End room
+                </Button>
+              )}
               <Button
                 radius="md"
                 variant="subtle"
@@ -155,9 +269,6 @@ export const RoomPanel = ({ room, actions }: Props) => {
             flexDirection: "column"
           }}
         >
-          <Text fw={500} c="dimmed" px="lg" pt="md" pb="xs">
-            In this room
-          </Text>
           <ScrollArea
             style={{ flex: 1 }}
             type="auto"
@@ -167,26 +278,115 @@ export const RoomPanel = ({ room, actions }: Props) => {
               thumb: { backgroundColor: "var(--color-primary)" }
             }}
           >
-            <SimpleGrid
-              cols={{ base: 1, sm: 2, md: 3 }}
-              spacing="sm"
-              p="lg"
-              pt="xs"
-            >
-              <PeerBadge
-                peer={user}
-                speaker={Boolean(active_speakers[user.id])}
-                me={true}
-              />
-              {Object.values(peers).map((peer) => (
-                <PeerBadge
-                  key={peer.id}
-                  peer={peer}
-                  speaker={Boolean(active_speakers[peer.id])}
-                  me={false}
-                />
-              ))}
-            </SimpleGrid>
+            {stage_mode && is_host && pending_requests.length > 0 && (
+              <Box px="lg" pt="md">
+                <Text fw={500} c="dimmed" pb="xs">
+                  Speaking requests
+                </Text>
+                <Stack gap="xs">
+                  {pending_requests.map((request) => (
+                    <Group
+                      key={request.id}
+                      justify="space-between"
+                      gap="sm"
+                      p="sm"
+                      style={{
+                        borderRadius: "var(--radius-app)",
+                        border: "1px solid var(--color-shade)",
+                        backgroundColor: "var(--color-surface)"
+                      }}
+                    >
+                      <Text fw={500} size="sm" truncate>
+                        {request.display_name}
+                      </Text>
+                      <Group gap="xs">
+                        <ActionIcon
+                          color="green"
+                          variant="light"
+                          aria-label={`Approve ${request.display_name}`}
+                          onClick={() => void actions.respond(request.id, true)}
+                        >
+                          <IconCheck size={16} />
+                        </ActionIcon>
+                        <ActionIcon
+                          color="red"
+                          variant="light"
+                          aria-label={`Decline ${request.display_name}`}
+                          onClick={() =>
+                            void actions.respond(request.id, false)
+                          }
+                        >
+                          <IconX size={16} />
+                        </ActionIcon>
+                      </Group>
+                    </Group>
+                  ))}
+                </Stack>
+              </Box>
+            )}
+
+            {stage_mode ? (
+              <>
+                <Box px="lg" pt="md">
+                  <Text fw={500} c="dimmed" pb="xs">
+                    On stage
+                  </Text>
+                  <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="sm">
+                    {speakers.map((member) => (
+                      <PeerBadge
+                        key={member.user.id}
+                        peer={member.user}
+                        speaker={Boolean(active_speakers[member.user.id])}
+                        me={member.me}
+                        stage_role={member.role}
+                        host={member.user.id === effective_host_id}
+                      />
+                    ))}
+                  </SimpleGrid>
+                </Box>
+
+                <Box px="lg" pt="lg" pb="md">
+                  <Text fw={500} c="dimmed" pb="xs">
+                    Audience ({audience.length})
+                  </Text>
+                  {audience.length ? (
+                    <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="sm">
+                      {audience.map((member) => (
+                        <PeerBadge
+                          key={member.user.id}
+                          peer={member.user}
+                          speaker={false}
+                          me={member.me}
+                          stage_role={member.role}
+                          host={false}
+                        />
+                      ))}
+                    </SimpleGrid>
+                  ) : (
+                    <Text size="sm" c="dimmed">
+                      No one is in the audience.
+                    </Text>
+                  )}
+                </Box>
+              </>
+            ) : (
+              <Box px="lg" pt="md" pb="md">
+                <Text fw={500} c="dimmed" pb="xs">
+                  In this room
+                </Text>
+                <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="sm">
+                  {members.map((member) => (
+                    <PeerBadge
+                      key={member.user.id}
+                      peer={member.user}
+                      speaker={Boolean(active_speakers[member.user.id])}
+                      me={member.me}
+                      host={member.user.id === effective_host_id}
+                    />
+                  ))}
+                </SimpleGrid>
+              </Box>
+            )}
           </ScrollArea>
         </Box>
       </Box>

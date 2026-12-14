@@ -8,8 +8,25 @@ export interface Room {
   updated_at: string;
   members_count: number;
   visibility: RoomVisibility;
+  mode: RoomMode;
   creator: User;
   status: RoomStatus;
+}
+
+export type RoomMode = "open" | "stage";
+
+export type RoomRole = "speaker" | "listener";
+
+/**
+ * Why a pending request to speak stopped being pending.
+ * `approved`/`denied` are host decisions; `host_left` means the queue was
+ * dropped because no host remained to review it.
+ */
+export type SpeakRequestReason = "approved" | "denied" | "host_left";
+
+export interface RoomMember {
+  user: User;
+  role: RoomRole;
 }
 
 export interface ChatMessage {
@@ -18,7 +35,6 @@ export interface ChatMessage {
   creator: User;
   created_at: string;
   mentions: User[];
-  /** Present only on whispers, listing who may receive the message. */
   whisper_to?: User[];
 }
 

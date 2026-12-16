@@ -44,3 +44,4 @@ yarn-error.log*
 ignore.txt
 *.stackdump
 ignore.md
+*.ignore.md

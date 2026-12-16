@@ -360,6 +360,52 @@ export const useRoom = (room: Room) => {
     [socket, room.id]
   );
 
+  const invite = useCallback(
+    async (peer_id: string) => {
+      if (!socket) return;
+
+      const stage = useStageStore.getState();
+
+      try {
+        await request({
+          socket,
+          event: "invite to speak",
+          payload: {
+            room_id: room.id,
+            peer_id
+          }
+        });
+
+        // The server cleared any pending request from this peer; mirror it in
+        // the host's tray because no request-resolved event comes back here.
+        stage.remove_request(peer_id);
+      } catch {
+        // The request error is surfaced by `request`.
+      }
+    },
+    [socket, room.id]
+  );
+
+  const remove_from_stage = useCallback(
+    async (peer_id: string) => {
+      if (!socket) return;
+
+      try {
+        await request({
+          socket,
+          event: "remove from stage",
+          payload: {
+            room_id: room.id,
+            peer_id
+          }
+        });
+      } catch {
+        // The request error is surfaced by `request`.
+      }
+    },
+    [socket, room.id]
+  );
+
   const leave_stage = useCallback(async () => {
     if (!socket) return;
 
@@ -375,6 +421,8 @@ export const useRoom = (room: Room) => {
           room_id: room.id
         }
       });
+
+      notify.info("You are back in the audience.");
     } catch {
       // The request error is surfaced by `request`.
     }
@@ -494,6 +542,8 @@ export const useRoom = (room: Room) => {
     start_producing,
     request_to_speak,
     respond,
+    invite,
+    remove_from_stage,
     leave_stage,
     end_room,
     mute,

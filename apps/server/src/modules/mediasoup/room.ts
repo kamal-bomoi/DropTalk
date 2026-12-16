@@ -10,6 +10,7 @@ import { Room } from "../room/room.model.js";
 import { NotInRoomError } from "../socket/errors.js";
 import type { TypedIO } from "../socket/types.js";
 import type { Peer } from "./peer.js";
+import { check_stage_action, type StageAction } from "./stage-policy.js";
 import { workers } from "./workers.js";
 
 export class MediasoupRoom {
@@ -183,17 +184,53 @@ export class MediasoupRoom {
 
     if (!target) return;
 
-    if (approve) {
-      this.roles.set(target_id, "speaker");
-
-      this.#io
-        .to(this.id)
-        .emit("peer role changed", { peer_id: target_id, role: "speaker" });
-    }
+    if (approve) this.set_role(target_id, "speaker");
 
     target.notify("speak request resolved", [
       { approved: approve, reason: approve ? "approved" : "denied" }
     ]);
+  }
+
+  invite_speak({
+    actor_id,
+    target_id
+  }: {
+    actor_id: string;
+    target_id: string;
+  }): void {
+    this.#assert_stage_action("invite", actor_id, target_id);
+
+    const target = this.peers.get(target_id);
+
+    if (!target) return;
+
+    // Direct promotion supersedes any pending request from the same peer.
+    this.speak_requests.delete(target_id);
+
+    this.set_role(target_id, "speaker");
+
+    target.notify("speak request resolved", [
+      { approved: true, reason: "invited" }
+    ]);
+  }
+
+  remove_from_stage({
+    actor_id,
+    target_id
+  }: {
+    actor_id: string;
+    target_id: string;
+  }): void {
+    this.#assert_stage_action("remove", actor_id, target_id);
+
+    const target = this.peers.get(target_id);
+
+    if (!target) return;
+
+    this.close_producers(target);
+    this.set_role(target_id, "listener");
+
+    target.notify("removed from stage", []);
   }
 
   demote(peer: Peer): void {
@@ -203,15 +240,46 @@ export class MediasoupRoom {
     if (this.is_host(peer.user.id))
       throw new BadRequestError("The host cannot leave the stage.");
 
-    this.roles.set(peer.user.id, "listener");
+    this.close_producers(peer);
+    this.set_role(peer.user.id, "listener");
+  }
 
-    for (const producer of peer.producers.values()) producer.close();
+  #assert_stage_action(
+    action: StageAction,
+    actor_id: string,
+    target_id: string
+  ): void {
+    if (!this.has(actor_id)) throw new NotInRoomError();
 
-    peer.producers.clear();
+    const violation = check_stage_action(action, {
+      mode: this.mode,
+      host_id: this.creator_id,
+      actor_id,
+      target_id,
+      target_exists: this.has(target_id),
+      target_role: this.role_of(target_id)
+    });
+
+    if (!violation) return;
+
+    if (violation.kind === "not_authorized")
+      throw new NotAuthorizedError(violation.message);
+
+    throw new BadRequestError(violation.message);
+  }
+
+  private set_role(target_id: string, role: RoomRole): void {
+    this.roles.set(target_id, role);
 
     this.#io
       .to(this.id)
-      .emit("peer role changed", { peer_id: peer.user.id, role: "listener" });
+      .emit("peer role changed", { peer_id: target_id, role });
+  }
+
+  private close_producers(peer: Peer): void {
+    for (const producer of peer.producers.values()) producer.close();
+
+    peer.producers.clear();
   }
 
   end(): void {

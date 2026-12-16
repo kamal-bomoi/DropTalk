@@ -7,11 +7,13 @@ import { consumer_consumed } from "./consumer-consumed.js";
 import { create_room } from "./create-room.js";
 import { create_transport } from "./create-transport.js";
 import { end_room } from "./end-room.js";
+import { invite_to_speak } from "./invite-to-speak.js";
 import { join_room } from "./join-room.js";
 import { leave_room } from "./leave-room.js";
 import { leave_stage } from "./leave-stage.js";
 import { pause_producer } from "./pause-producer.js";
 import { produce } from "./produce.js";
+import { remove_from_stage } from "./remove-from-stage.js";
 import { request_to_speak } from "./request-to-speak.js";
 import { respond_to_speak_request } from "./respond-to-speak-request.js";
 import { resume_producer } from "./resume-producer.js";
@@ -30,11 +32,13 @@ export const handlers = [
   create_room,
   create_transport,
   end_room,
+  invite_to_speak,
   join_room,
   leave_room,
   leave_stage,
   pause_producer,
   produce,
+  remove_from_stage,
   request_to_speak,
   respond_to_speak_request,
   resume_producer,

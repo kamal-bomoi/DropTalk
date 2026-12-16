@@ -38,6 +38,8 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
     start_producing,
     request_to_speak,
     respond,
+    invite,
+    remove_from_stage,
     leave_stage,
     end_room
   } = useRoom(room);
@@ -215,6 +217,8 @@ export const RoomPage: PageComponent<Props> = ({ room }) => {
               toggle_mute,
               request_to_speak,
               respond,
+              invite,
+              remove_from_stage,
               leave_stage,
               end_room
             }}

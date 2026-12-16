@@ -136,11 +136,19 @@ export const SocketHandler = () => {
     > = ({ approved, reason }) => {
       useStageStore.getState().set({ requesting: false });
 
-      if (approved)
+      if (reason === "invited")
+        notify.success("The host invited you to speak. Unmute when ready.");
+      else if (approved)
         notify.success("You are on stage. Unmute when you are ready.");
       else if (reason === "denied")
         notify.warn("The host declined your request to speak.");
       else notify.info("Speaking requests are paused because the host left.");
+    };
+
+    const on_removed_from_stage: SocketEventHandler<
+      "removed from stage"
+    > = () => {
+      notify.warn("The host removed you from the stage.");
     };
 
     const on_peer_role_changed: SocketEventHandler<"peer role changed"> = ({
@@ -157,10 +165,10 @@ export const SocketHandler = () => {
         if (role === "listener") {
           // The server closed this peer's producers; mirror that locally so the
           // mic track is released and a later promotion republishes cleanly.
+          // The toast lives with the action that caused it (self leave or host
+          // removal) so it is not shown twice.
           useProducerStore.getState().reset();
           useMicStore.getState().reset();
-
-          notify.info("You are back in the audience.");
         }
       }
     };
@@ -275,6 +283,7 @@ export const SocketHandler = () => {
     socket.on("speak request", on_speak_request);
     socket.on("speak request resolved", on_speak_request_resolved);
     socket.on("peer role changed", on_peer_role_changed);
+    socket.on("removed from stage", on_removed_from_stage);
     socket.on("host presence", on_host_presence);
     socket.on("room ended", on_room_ended);
 
@@ -297,6 +306,7 @@ export const SocketHandler = () => {
       socket.off("speak request", on_speak_request);
       socket.off("speak request resolved", on_speak_request_resolved);
       socket.off("peer role changed", on_peer_role_changed);
+      socket.off("removed from stage", on_removed_from_stage);
       socket.off("host presence", on_host_presence);
       socket.off("room ended", on_room_ended);
     };

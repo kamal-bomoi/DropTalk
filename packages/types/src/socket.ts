@@ -68,6 +68,8 @@ export interface ServerToClientEvents<
 
   "peer role changed": (t: { peer_id: string; role: RoomRole }) => void;
 
+  "removed from stage": () => void;
+
   "host presence": (t: { present: boolean }) => void;
 
   "room ended": (t: { room_id: string }) => void;
@@ -232,6 +234,13 @@ export interface ClientToServerEvents<
   ) => void;
 
   "leave stage": (t: { room_id: string }, cb: VCb) => void;
+
+  "invite to speak": (t: { room_id: string; peer_id: string }, cb: VCb) => void;
+
+  "remove from stage": (
+    t: { room_id: string; peer_id: string },
+    cb: VCb
+  ) => void;
 
   "end room": (t: { room_id: string }, cb: VCb) => void;
 }

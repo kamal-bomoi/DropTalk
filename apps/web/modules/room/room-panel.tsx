@@ -37,6 +37,8 @@ interface Props {
     toggle_mute: () => Promise<void>;
     request_to_speak: () => Promise<void>;
     respond: (peer_id: string, approve: boolean) => Promise<void>;
+    invite: (peer_id: string) => Promise<void>;
+    remove_from_stage: (peer_id: string) => Promise<void>;
     leave_stage: () => Promise<void>;
     end_room: () => Promise<void>;
   };
@@ -340,6 +342,23 @@ export const RoomPanel = ({ room, actions }: Props) => {
                         me={member.me}
                         stage_role={member.role}
                         host={member.user.id === effective_host_id}
+                        action={
+                          is_host &&
+                          !member.me &&
+                          member.user.id !== effective_host_id ? (
+                            <Button
+                              size="xs"
+                              radius="md"
+                              variant="light"
+                              color="red"
+                              onClick={() =>
+                                void actions.remove_from_stage(member.user.id)
+                              }
+                            >
+                              Remove from stage
+                            </Button>
+                          ) : null
+                        }
                       />
                     ))}
                   </SimpleGrid>
@@ -359,6 +378,21 @@ export const RoomPanel = ({ room, actions }: Props) => {
                           me={member.me}
                           stage_role={member.role}
                           host={false}
+                          action={
+                            is_host && !member.me ? (
+                              <Button
+                                size="xs"
+                                radius="md"
+                                variant="light"
+                                color="indigo"
+                                onClick={() =>
+                                  void actions.invite(member.user.id)
+                                }
+                              >
+                                Invite to speak
+                              </Button>
+                            ) : null
+                          }
                         />
                       ))}
                     </SimpleGrid>

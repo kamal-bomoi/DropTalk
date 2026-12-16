@@ -24,6 +24,7 @@
 biome.json
 apps/server/.madgerc
 ignore.*
+*.ignore.*
 run.sh
 .github
 .git

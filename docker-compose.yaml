@@ -1,5 +1,5 @@
 services:
-  api:
+  server:
     image: kamalyb/droptalk-server
     restart: unless-stopped
     ports:
